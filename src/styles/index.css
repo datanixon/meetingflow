@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+:root {
+  --shell-bg: #faf7f2;
+  --shell-surface: #f0ebe1;
+  --shell-border: #e0d7c7;
+  --shell-text: #2c2416;
+  --shell-muted: #8a7968;
+  --shell-accent: #c0392b;
+
+  --font-display: 'Fraunces', serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--shell-bg);
+  color: var(--shell-text);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  min-width: 1024px;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+}

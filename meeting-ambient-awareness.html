@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Ambient Awareness: Meeting Pulse Simulator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0d1117;
+      color: #e6edf3;
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+    }
+    #header {
+      padding: 32px 40px 0;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-family: 'Fraunces', serif;
+      font-size: 28px;
+      color: #e6edf3;
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #8b949e;
+      margin-bottom: 20px;
+      line-height: 1.5;
+      max-width: 800px;
+    }
+    #controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 0 40px;
+      max-width: 1200px;
+      margin: 0 auto 6px;
+    }
+    .scenario-btn {
+      background: #161b22;
+      border: 1.5px solid #30363d;
+      color: #8b949e;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .scenario-btn:hover { border-color: #8b949e; color: #e6edf3; }
+    .scenario-btn.active { border-color: #f78166; color: #f78166; background: rgba(247,129,102,0.06); }
+    .mode-toggle {
+      display: flex;
+      border: 1.5px solid #30363d;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-left: 16px;
+    }
+    .mode-btn {
+      background: #161b22;
+      border: none;
+      color: #8b949e;
+      padding: 8px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mode-btn:first-child { border-right: 1px solid #30363d; }
+    .mode-btn.active { background: rgba(247,129,102,0.1); color: #f78166; }
+    .playback-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-left: auto;
+    }
+    .play-btn {
+      background: #f78166;
+      border: none;
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .play-btn:hover { background: #d56a53; }
+    .speed-btn {
+      background: #161b22;
+      border: 1px solid #30363d;
+      color: #8b949e;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .speed-btn.active { color: #ffa657; border-color: #ffa657; }
+    #scenario-card {
+      padding: 0 40px;
+      max-width: 1200px;
+      margin: 0 auto 4px;
+    }
+    .card {
+      background: #161b22;
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 14px 18px;
+    }
+    .card h3 {
+      font-family: 'Fraunces', serif;
+      font-size: 16px;
+      color: #f78166;
+      margin-bottom: 4px;
+    }
+    .card p {
+      font-size: 13px;
+      color: #8b949e;
+      line-height: 1.5;
+    }
+    .insight-box {
+      background: rgba(247,129,102,0.05);
+      border-left: 3px solid #f78166;
+      padding: 10px 14px;
+      margin-top: 10px;
+      border-radius: 0 6px 6px 0;
+    }
+    .insight-box p { color: #c9d1d9; font-size: 12px; }
+    .insight-box strong { color: #f78166; }
+    #main {
+      display: flex;
+      gap: 0;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+    #viz-container { flex: 1; min-width: 0; }
+    #feed-panel {
+      width: 280px;
+      flex-shrink: 0;
+      padding: 8px 0 8px 20px;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+    .feed-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #8b949e;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .feed-item {
+      padding: 6px 10px;
+      margin-bottom: 6px;
+      border-radius: 5px;
+      background: #161b22;
+      border-left: 3px solid #30363d;
+      transition: all 0.3s;
+    }
+    .feed-item.latest { border-left-color: #ffa657; background: #1c2333; }
+    .feed-time {
+      font-size: 10px;
+      color: #484f58;
+      font-weight: 500;
+    }
+    .feed-text {
+      font-size: 12px;
+      color: #c9d1d9;
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+    .feed-tag {
+      display: inline-block;
+      font-size: 9px;
+      padding: 1px 6px;
+      border-radius: 3px;
+      margin-top: 3px;
+      font-weight: 600;
+    }
+    #hover-info {
+      font-size: 11px;
+      color: #ffa657;
+      padding: 0 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+      height: 18px;
+      font-weight: 500;
+    }
+    .legend-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 0 40px;
+      max-width: 1200px;
+      margin: 4px auto 0;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: #8b949e;
+    }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+    .source-line {
+      text-align: center;
+      font-size: 10px;
+      color: #484f58;
+      padding: 20px 0 30px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="header">
+  <h1>Ambient Awareness: Meeting Pulse</h1>
+  <div class="subtitle">A heart rate monitor for your meeting. Topic streams widen with attention, narrow when the group moves on. Decision points pinch. Circular conversations pulse. The shape tells you what the agenda can't.</div>
+</div>
+
+<div id="controls">
+  <button class="scenario-btn active" data-scenario="0">The Slow Drift</button>
+  <button class="scenario-btn" data-scenario="1">The 15-Min Loop</button>
+  <button class="scenario-btn" data-scenario="2">Decision Funnel</button>
+  <button class="scenario-btn" data-scenario="3">The Hijack</button>
+  <div class="mode-toggle">
+    <button class="mode-btn active" data-mode="manual">Manual</button>
+    <button class="mode-btn" data-mode="auto">Automated</button>
+  </div>
+  <div class="playback-controls">
+    <button class="speed-btn" data-speed="0.5">0.5×</button>
+    <button class="speed-btn active" data-speed="1">1×</button>
+    <button class="speed-btn" data-speed="2">2×</button>
+    <button class="play-btn" id="playPause">▶</button>
+  </div>
+</div>
+
+<div id="scenario-card"></div>
+<div id="hover-info"></div>
+
+<div id="main">
+  <div id="viz-container">
+    <svg id="viz"></svg>
+  </div>
+  <div id="feed-panel">
+    <div class="feed-title" id="feed-label">Facilitator Annotations</div>
+    <div id="feed-items"></div>
+  </div>
+</div>
+
+<div class="legend-row" id="legend"></div>
+<div class="source-line">Simulated meeting data. Ambient Awareness prototype by Justin Nixon, 2026.</div>
+
+<script>
+const P = {
+  bg: '#0d1117', surface: '#161b22', text: '#e6edf3', muted: '#8b949e',
+  accent: '#f78166', highlight: '#ffa657',
+  topics: ['#f78166','#ffa657','#79c0ff','#56d364','#d2a8ff','#ff7b72','#a5d6ff']
+};
+
+const TOPICS = {
+  'Q3 Numbers':     { color: P.topics[0], short: 'Q3' },
+  'Hiring':         { color: P.topics[1], short: 'Hiring' },
+  'Product Roadmap':{ color: P.topics[2], short: 'Roadmap' },
+  'Budget':         { color: P.topics[3], short: 'Budget' },
+  'Competitor':     { color: P.topics[4], short: 'Competitor' },
+  'Off-Topic':      { color: P.topics[5], short: 'Off-Topic' },
+  'Decision':       { color: P.topics[6], short: 'Decision' },
+};
+
+// Each event: { t: minute, topic, weight (1-3), annotation (manual), transcript (auto), marker? }
+const scenarios = [
+  {
+    title: 'The Slow Drift',
+    desc: 'The meeting opens on Q3 numbers. Over 40 minutes, it imperceptibly migrates through hiring, roadmap, and competitor analysis. Nobody notices the agenda item was never resolved. The stream shows Q3 thinning to nothing while other topics silently expand.',
+    insight: 'Q3 Numbers consumed the first 8 minutes then vanished. The meeting ended on competitor analysis, which was never on the agenda. 40 minutes, zero decisions.',
+    topics: ['Q3 Numbers','Hiring','Product Roadmap','Budget','Competitor'],
+    events: [
+      { t:1,  topic:'Q3 Numbers',     w:3, ann:'Meeting starts. Focus: Q3 review', tx:'Alright, let\'s dig into Q3. Revenue is down 8%...' },
+      { t:3,  topic:'Q3 Numbers',     w:3, ann:'Deep dive on Q3 revenue', tx:'If we look at the segment breakdown, EMEA is the outlier...' },
+      { t:5,  topic:'Q3 Numbers',     w:2, ann:'Q3 discussion continues', tx:'The pipeline was weaker than expected in August...' },
+      { t:7,  topic:'Hiring',         w:1, ann:'Slight drift: hiring mentioned', tx:'Part of the pipeline gap is the two open AE roles...' },
+      { t:8,  topic:'Q3 Numbers',     w:1, ann:'Brief return to Q3', tx:'Right, but back to the numbers for a sec...' },
+      { t:10, topic:'Hiring',         w:2, ann:'Hiring takes over', tx:'We really need to talk about the recruiter bandwidth...' },
+      { t:12, topic:'Hiring',         w:3, ann:'Fully on hiring now', tx:'The offer acceptance rate dropped to 62% last quarter...' },
+      { t:14, topic:'Product Roadmap', w:1, ann:'Product mentioned tangentially', tx:'Some of the hiring is blocked on the roadmap decision...' },
+      { t:16, topic:'Hiring',         w:2, ann:'Still on hiring', tx:'Can we fast-track the senior PM role?' },
+      { t:18, topic:'Product Roadmap', w:2, ann:'Drifting to roadmap', tx:'The roadmap question is actually bigger than one hire...' },
+      { t:20, topic:'Product Roadmap', w:3, ann:'Roadmap is now the main topic', tx:'We need to decide on the platform migration timeline...' },
+      { t:22, topic:'Product Roadmap', w:2, ann:'Roadmap continues', tx:'Engineering estimates are 2 sprints longer than planned...' },
+      { t:25, topic:'Budget',          w:1, ann:'Budget enters quietly', tx:'The migration cost is going to impact Q4 budget...' },
+      { t:27, topic:'Product Roadmap', w:1, ann:'Roadmap winding down', tx:'Let\'s park the migration for the offsite...' },
+      { t:29, topic:'Competitor',      w:1, ann:'Competitor mentioned casually', tx:'Did anyone see the Acme launch last week?' },
+      { t:31, topic:'Competitor',      w:2, ann:'Competitor gaining energy', tx:'Their pricing is aggressive. We should look at...' },
+      { t:33, topic:'Competitor',      w:3, ann:'Competitor is now the topic', tx:'If Acme captures the mid-market, our Q4 is in trouble...' },
+      { t:35, topic:'Competitor',      w:3, ann:'Deep in competitor analysis', tx:'Their feature set is actually thinner than ours but...' },
+      { t:37, topic:'Competitor',      w:2, ann:'Still on competitor', tx:'We need a competitive response. Who owns that?' },
+      { t:39, topic:'Competitor',      w:2, ann:'Meeting winding down on competitor', tx:'Let\'s set up a working session on competitive positioning...' },
+      { t:40, topic:'Off-Topic',       w:1, ann:'Meeting ends. No Q3 resolution.', tx:'Oh and before we go, has anyone booked the team dinner?' },
+    ]
+  },
+  {
+    title: 'The 15-Minute Loop',
+    desc: 'Budget comes up at minute 5, gets tabled. Returns at minute 18. Gets tabled again. Returns at minute 32. The streamgraph pulses: the same topic swells, collapses, swells, collapses. A visual heartbeat of avoidance.',
+    insight: 'Budget resurfaces three times because the group avoids a decision. Each cycle wastes more energy. The pulse pattern is unmistakable: the meeting is stuck.',
+    topics: ['Product Roadmap','Budget','Hiring','Q3 Numbers'],
+    events: [
+      { t:1,  topic:'Product Roadmap', w:3, ann:'Opens on roadmap', tx:'Let\'s start with the roadmap priorities for Q4...' },
+      { t:3,  topic:'Product Roadmap', w:2, ann:'Roadmap discussion', tx:'Feature A is on track, Feature B needs descoping...' },
+      { t:5,  topic:'Budget',          w:2, ann:'Budget comes up', tx:'The descoping question is really a budget question...',  marker:'Budget surfaces (1st time)' },
+      { t:7,  topic:'Budget',          w:3, ann:'Budget debate heats up', tx:'We\'re 15% over allocation and nobody wants to cut...' },
+      { t:9,  topic:'Budget',          w:2, ann:'Budget tabled', tx:'Let\'s table budget for now and come back to it...',  marker:'Budget tabled' },
+      { t:11, topic:'Product Roadmap', w:2, ann:'Back to roadmap', tx:'OK so if we keep the current scope...' },
+      { t:13, topic:'Hiring',          w:2, ann:'Hiring enters', tx:'We can\'t deliver the roadmap without the infra hire...' },
+      { t:15, topic:'Hiring',          w:2, ann:'Hiring continues', tx:'The req has been open for 6 weeks with no strong candidates...' },
+      { t:17, topic:'Hiring',          w:1, ann:'Hiring winding down', tx:'Let\'s give recruiting one more sprint...' },
+      { t:18, topic:'Budget',          w:2, ann:'Budget returns', tx:'Actually, the hiring budget ties back to the allocation...',  marker:'Budget resurfaces (2nd time)' },
+      { t:20, topic:'Budget',          w:3, ann:'Budget debate again', tx:'We still haven\'t resolved whether to cut Feature B or the hire...' },
+      { t:22, topic:'Budget',          w:2, ann:'Budget punted again', tx:'We need the finance model before we can decide...',  marker:'Budget tabled again' },
+      { t:24, topic:'Q3 Numbers',      w:2, ann:'Q3 review filler', tx:'While we\'re waiting, quick update on Q3 actuals...' },
+      { t:26, topic:'Q3 Numbers',      w:2, ann:'Q3 discussion', tx:'Revenue is tracking but margins are tighter...' },
+      { t:28, topic:'Product Roadmap', w:2, ann:'Back to roadmap', tx:'The margin question affects our build vs. buy decision...' },
+      { t:30, topic:'Product Roadmap', w:1, ann:'Roadmap fading', tx:'Let\'s flag build vs. buy for the next sync...' },
+      { t:32, topic:'Budget',          w:3, ann:'Budget AGAIN', tx:'OK we keep circling. We have to decide on budget now...',  marker:'Budget resurfaces (3rd time)' },
+      { t:34, topic:'Budget',          w:3, ann:'Forced budget discussion', tx:'This is the third time. Cut Feature B or delay the hire...' },
+      { t:36, topic:'Budget',          w:2, ann:'Still wrestling with budget', tx:'If we delay the hire, roadmap slips 4 weeks...' },
+      { t:38, topic:'Budget',          w:1, ann:'Budget unresolved at end', tx:'We\'re out of time. Let\'s... schedule another meeting...' },
+    ]
+  },
+  {
+    title: 'Decision Funnel',
+    desc: 'Three parallel topics open wide. Over 30 minutes, they converge. At minute 28, a decision pinch point: all streams merge into one. The streamgraph narrows to a single band. This is what resolution looks like.',
+    insight: 'Three topics open. One decision closes. The funnel shape is unmistakable. The facilitator\'s job is to see this shape forming and accelerate it.',
+    topics: ['Product Roadmap','Hiring','Budget','Decision'],
+    events: [
+      { t:1,  topic:'Product Roadmap', w:2, ann:'Roadmap framing', tx:'Three options on the table for Q4...' },
+      { t:3,  topic:'Hiring',          w:2, ann:'Hiring framing', tx:'Two roles open, one is critical path...' },
+      { t:5,  topic:'Budget',          w:2, ann:'Budget framing', tx:'We have room for one, not both...' },
+      { t:7,  topic:'Product Roadmap', w:3, ann:'Roadmap deep dive', tx:'Option A is fastest but needs the senior hire...' },
+      { t:9,  topic:'Hiring',          w:2, ann:'Hiring connects to roadmap', tx:'The senior hire enables Option A. Junior hire for B...' },
+      { t:11, topic:'Budget',          w:2, ann:'Budget connects to both', tx:'Senior hire costs 40% more but ROI is higher...' },
+      { t:13, topic:'Product Roadmap', w:2, ann:'Narrowing to options A vs C', tx:'Option B is off the table. A or C...' },
+      { t:15, topic:'Hiring',          w:2, ann:'Hiring narrows', tx:'If it\'s Option A, senior hire. If C, we rebalance...' },
+      { t:17, topic:'Budget',          w:2, ann:'Budget aligning', tx:'Finance can flex if we commit by Friday...' },
+      { t:19, topic:'Product Roadmap', w:2, ann:'Convergence starting', tx:'Option A is stronger. Objections?' },
+      { t:21, topic:'Hiring',          w:1, ann:'Hiring settled', tx:'Senior hire it is. I\'ll fast-track the req...' },
+      { t:23, topic:'Budget',          w:1, ann:'Budget settled', tx:'I\'ll send the revised allocation today...' },
+      { t:25, topic:'Product Roadmap', w:1, ann:'Roadmap converging', tx:'Option A with senior hire. Timeline: 12 weeks...' },
+      { t:27, topic:'Decision',        w:1, ann:'Decision forming', tx:'So we\'re aligned: Option A, senior hire, revised budget...' },
+      { t:28, topic:'Decision',        w:3, ann:'DECISION POINT', tx:'Confirmed. Option A. Senior hire. Budget flex approved.',  marker:'Decision made' },
+      { t:30, topic:'Decision',        w:2, ann:'Action items', tx:'Action items: req posted Monday, budget memo by EOD Friday...' },
+    ]
+  },
+  {
+    title: 'The Hijack',
+    desc: 'Meeting opens with a clear agenda: product roadmap. At minute 10, one participant pivots to their pet project. The stream shows a foreign topic ballooning while the original agenda item starves. The facilitator\'s nightmare, visualized.',
+    insight: 'The hijack topic consumed 60% of meeting time despite not being on the agenda. The original topic got 11 minutes of a 40-minute meeting.',
+    topics: ['Product Roadmap','Competitor','Off-Topic','Budget'],
+    events: [
+      { t:1,  topic:'Product Roadmap', w:3, ann:'Strong open on roadmap', tx:'Today\'s focus: Q4 roadmap decisions. Three items...' },
+      { t:3,  topic:'Product Roadmap', w:3, ann:'Roadmap item 1', tx:'First up: the API redesign. Engineering says 6 weeks...' },
+      { t:5,  topic:'Product Roadmap', w:2, ann:'Good discussion', tx:'6 weeks is tight but doable if we freeze scope...' },
+      { t:7,  topic:'Product Roadmap', w:2, ann:'Moving to item 2', tx:'Second item: mobile experience overhaul...' },
+      { t:9,  topic:'Product Roadmap', w:2, ann:'Mobile discussion', tx:'Usage is 40% mobile now but the experience is...' },
+      { t:10, topic:'Competitor',      w:2, ann:'HIJACK STARTS', tx:'Speaking of mobile, did you see Acme\'s app update?',  marker:'Hijack begins' },
+      { t:12, topic:'Competitor',      w:3, ann:'Competitor takes over', tx:'Their onboarding flow is incredibly smooth...' },
+      { t:14, topic:'Competitor',      w:3, ann:'Deep in competitor', tx:'I pulled their pricing page. They\'re undercutting by 30%...' },
+      { t:16, topic:'Competitor',      w:2, ann:'Still on competitor', tx:'We should build a competitive response deck...' },
+      { t:18, topic:'Off-Topic',       w:2, ann:'Tangent from tangent', tx:'That reminds me, the sales team in EMEA asked about...' },
+      { t:20, topic:'Off-Topic',       w:2, ann:'Fully off-topic', tx:'The EMEA thing connects to the partner channel discussion...' },
+      { t:22, topic:'Competitor',      w:2, ann:'Back to competitor', tx:'Anyway, back to Acme. Their enterprise tier...' },
+      { t:24, topic:'Competitor',      w:2, ann:'Competitor continues', tx:'If we don\'t respond by Q1 we lose the window...' },
+      { t:26, topic:'Budget',          w:1, ann:'Budget tangent', tx:'A competitive response would need budget. We don\'t have...' },
+      { t:28, topic:'Competitor',      w:2, ann:'Still hijacked', tx:'Let me share the analysis I did last weekend...' },
+      { t:30, topic:'Competitor',      w:2, ann:'Hijacker going strong', tx:'I really think this should be our top priority...' },
+      { t:32, topic:'Product Roadmap', w:1, ann:'Feeble return attempt', tx:'Can we get back to the roadmap? We had three items...',  marker:'Failed recovery' },
+      { t:34, topic:'Competitor',      w:2, ann:'Hijack overrides', tx:'The roadmap should change based on this competitive data...' },
+      { t:36, topic:'Competitor',      w:1, ann:'Winding down on competitor', tx:'Let\'s set up a dedicated session for Acme response...' },
+      { t:38, topic:'Product Roadmap', w:1, ann:'Too late', tx:'We\'re out of time. Roadmap items 2 and 3 carry over...' },
+      { t:40, topic:'Off-Topic',       w:1, ann:'Meeting ends unresolved', tx:'Same time next week? Don\'t forget team lunch Thursday...' },
+    ]
+  }
+];
+
+// ─── SVG Setup ───
+const W = 700, H = 400;
+const margin = { top: 30, right: 20, bottom: 40, left: 50 };
+const iw = W - margin.left - margin.right;
+const ih = H - margin.top - margin.bottom;
+
+const svg = d3.select('#viz')
+  .attr('viewBox', `0 0 ${W} ${H}`)
+  .attr('preserveAspectRatio', 'xMidYMid meet')
+  .style('width', '100%');
+
+const defs = svg.append('defs');
+const gMain = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+const streamLayer = gMain.append('g');
+const markerLayer = gMain.append('g');
+const axisGroup = gMain.append('g');
+
+// ─── State ───
+let currentScenario = 0;
+let mode = 'manual';
+let playing = false;
+let playSpeed = 1;
+let playTimer = null;
+let visibleCount = 0;
+
+function getTopicKeys(scenario) {
+  return scenario.topics;
+}
+
+function buildStreamData(scenario, count) {
+  const events = scenario.events.slice(0, count);
+  const topics = getTopicKeys(scenario);
+  const maxT = d3.max(scenario.events, d => d.t) || 40;
+
+  // Create time series: for each minute, how much weight per topic
+  const minutes = d3.range(0, maxT + 2);
+  const series = minutes.map(m => {
+    const row = { t: m };
+    topics.forEach(tp => { row[tp] = 0; });
+    return row;
+  });
+
+  // Spread each event's weight as a gaussian-ish influence around its time
+  events.forEach(ev => {
+    const spread = 2.5;
+    minutes.forEach(m => {
+      const dist = Math.abs(m - ev.t);
+      if (dist <= spread * 2) {
+        const w = ev.w * Math.exp(-0.5 * (dist / spread) ** 2);
+        series[m][ev.topic] += w;
+      }
+    });
+  });
+
+  return { series, topics, maxT };
+}
+
+function render(scenario, count) {
+  const { series, topics, maxT } = buildStreamData(scenario, count);
+
+  streamLayer.selectAll('*').remove();
+  markerLayer.selectAll('*').remove();
+  axisGroup.selectAll('*').remove();
+
+  const xScale = d3.scaleLinear().domain([0, maxT + 1]).range([0, iw]);
+  const stack = d3.stack()
+    .keys(topics)
+    .offset(d3.stackOffsetWiggle)
+    .order(d3.stackOrderInsideOut);
+
+  const stacked = stack(series);
+
+  const yExtent = [
+    d3.min(stacked, layer => d3.min(layer, d => d[0])),
+    d3.max(stacked, layer => d3.max(layer, d => d[1]))
+  ];
+  const yScale = d3.scaleLinear().domain(yExtent).range([ih, 0]);
+
+  const area = d3.area()
+    .x(d => xScale(d.data.t))
+    .y0(d => yScale(d[0]))
+    .y1(d => yScale(d[1]))
+    .curve(d3.curveBasis);
+
+  // Draw streams
+  streamLayer.selectAll('.stream')
+    .data(stacked)
+    .join('path')
+    .attr('class', 'stream')
+    .attr('d', area)
+    .attr('fill', (d, i) => TOPICS[topics[i]]?.color || P.topics[i % P.topics.length])
+    .attr('opacity', 0.75)
+    .on('mouseover', function(event, d) {
+      d3.select(this).attr('opacity', 0.95);
+      d3.select('#hover-info').text(d.key);
+    })
+    .on('mouseout', function() {
+      d3.select(this).attr('opacity', 0.75);
+      d3.select('#hover-info').text('');
+    });
+
+  // Clipping: fade out future
+  if (count < scenario.events.length) {
+    const lastT = scenario.events[count - 1]?.t || 0;
+    streamLayer.append('rect')
+      .attr('x', xScale(lastT + 2))
+      .attr('y', -margin.top)
+      .attr('width', iw - xScale(lastT + 2) + 10)
+      .attr('height', H)
+      .attr('fill', P.bg);
+  }
+
+  // Time axis
+  axisGroup.append('line')
+    .attr('x1', 0).attr('x2', iw)
+    .attr('y1', ih + 8).attr('y2', ih + 8)
+    .attr('stroke', '#21262d').attr('stroke-width', 1);
+
+  const tickVals = d3.range(0, maxT + 1, 5).filter(v => v > 0);
+  tickVals.forEach(t => {
+    axisGroup.append('text')
+      .attr('x', xScale(t))
+      .attr('y', ih + 22)
+      .attr('text-anchor', 'middle')
+      .attr('fill', '#484f58')
+      .attr('font-size', '10px')
+      .text(t + 'm');
+  });
+
+  axisGroup.append('text')
+    .attr('x', iw / 2).attr('y', ih + 35)
+    .attr('text-anchor', 'middle')
+    .attr('fill', '#484f58')
+    .attr('font-size', '10px')
+    .text('Meeting time →');
+
+  // Event markers
+  const visible = scenario.events.slice(0, count);
+  visible.forEach(ev => {
+    if (ev.marker) {
+      markerLayer.append('line')
+        .attr('x1', xScale(ev.t)).attr('x2', xScale(ev.t))
+        .attr('y1', -10).attr('y2', ih + 5)
+        .attr('stroke', '#ffa657')
+        .attr('stroke-width', 1.5)
+        .attr('stroke-dasharray', '4,3')
+        .attr('opacity', 0.7);
+
+      markerLayer.append('text')
+        .attr('x', xScale(ev.t))
+        .attr('y', -14)
+        .attr('text-anchor', 'middle')
+        .attr('fill', '#ffa657')
+        .attr('font-size', '9px')
+        .attr('font-weight', '600')
+        .text(ev.marker);
+    }
+  });
+
+  // Scenario card
+  const cardEl = d3.select('#scenario-card');
+  cardEl.html('');
+  const card = cardEl.append('div').attr('class', 'card');
+  card.append('h3').text(scenario.title);
+  card.append('p').text(scenario.desc);
+  if (count >= scenario.events.length) {
+    const ins = card.append('div').attr('class', 'insight-box');
+    ins.append('p').html(`<strong>What the pulse reveals:</strong> ${scenario.insight}`);
+  }
+
+  // Feed panel
+  const feedLabel = d3.select('#feed-label');
+  feedLabel.text(mode === 'manual' ? 'Facilitator Annotations' : 'Automated Transcript Feed');
+
+  const feedEl = d3.select('#feed-items');
+  feedEl.html('');
+  visible.slice().reverse().forEach((ev, i) => {
+    const item = feedEl.append('div')
+      .attr('class', 'feed-item' + (i === 0 ? ' latest' : ''));
+    item.append('div').attr('class', 'feed-time').text(`${ev.t}:00`);
+    item.append('div').attr('class', 'feed-text')
+      .text(mode === 'manual' ? ev.ann : ev.tx);
+    const tag = item.append('span').attr('class', 'feed-tag')
+      .style('background', (TOPICS[ev.topic]?.color || '#555') + '22')
+      .style('color', TOPICS[ev.topic]?.color || '#888')
+      .text(TOPICS[ev.topic]?.short || ev.topic);
+  });
+
+  // Legend
+  const legendEl = d3.select('#legend');
+  legendEl.html('');
+  topics.forEach(tp => {
+    const item = legendEl.append('div').attr('class', 'legend-item');
+    item.append('div').attr('class', 'legend-swatch').style('background', TOPICS[tp]?.color);
+    item.append('span').text(tp);
+  });
+}
+
+// ─── Playback ───
+function startPlayback() {
+  const scenario = scenarios[currentScenario];
+  if (visibleCount >= scenario.events.length) visibleCount = 0;
+  playing = true;
+  d3.select('#playPause').text('❚❚');
+
+  function tick() {
+    if (!playing) return;
+    visibleCount++;
+    if (visibleCount > scenario.events.length) { stopPlayback(); return; }
+    render(scenario, visibleCount);
+    playTimer = setTimeout(tick, 900 / playSpeed);
+  }
+  tick();
+}
+
+function stopPlayback() {
+  playing = false;
+  d3.select('#playPause').text('▶');
+  if (playTimer) clearTimeout(playTimer);
+}
+
+function loadScenario(idx) {
+  stopPlayback();
+  currentScenario = idx;
+  const scenario = scenarios[idx];
+  visibleCount = scenario.events.length;
+  render(scenario, visibleCount);
+  d3.selectAll('.scenario-btn').classed('active', false);
+  d3.selectAll('.scenario-btn').filter(function() { return +this.dataset.scenario === idx; }).classed('active', true);
+}
+
+// ─── Event Listeners ───
+d3.selectAll('.scenario-btn').on('click', function() { loadScenario(+this.dataset.scenario); });
+d3.select('#playPause').on('click', function() { playing ? stopPlayback() : startPlayback(); });
+d3.selectAll('.speed-btn').on('click', function() {
+  playSpeed = +this.dataset.speed;
+  d3.selectAll('.speed-btn').classed('active', false);
+  d3.select(this).classed('active', true);
+});
+d3.selectAll('.mode-btn').on('click', function() {
+  mode = this.dataset.mode;
+  d3.selectAll('.mode-btn').classed('active', false);
+  d3.select(this).classed('active', true);
+  render(scenarios[currentScenario], visibleCount);
+});
+
+loadScenario(0);
+</script>
+</body>
+</html>

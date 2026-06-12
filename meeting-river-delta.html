@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>River Delta: Meeting Narrative Simulator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #1a1a2e;
+      color: #eaeaea;
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+    }
+    #header {
+      padding: 32px 40px 0;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-family: 'Fraunces', serif;
+      font-size: 28px;
+      color: #eaeaea;
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+    #controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 0 40px;
+      max-width: 1200px;
+      margin: 0 auto 8px;
+    }
+    .scenario-btn {
+      background: #16213e;
+      border: 1.5px solid #333;
+      color: #ccc;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .scenario-btn:hover { border-color: #888; color: #eaeaea; }
+    .scenario-btn.active { border-color: #e94560; color: #e94560; background: rgba(233,69,96,0.08); }
+    .playback-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-left: auto;
+    }
+    .play-btn {
+      background: #e94560;
+      border: none;
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+    .play-btn:hover { background: #c73a52; }
+    .speed-btn {
+      background: #16213e;
+      border: 1px solid #333;
+      color: #888;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .speed-btn:hover { color: #eaeaea; border-color: #666; }
+    .speed-btn.active { color: #f5a623; border-color: #f5a623; }
+    #main {
+      display: flex;
+      gap: 0;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+    #viz-container {
+      flex: 1;
+      min-width: 0;
+    }
+    #sidebar {
+      width: 240px;
+      flex-shrink: 0;
+      padding: 12px 0 12px 20px;
+    }
+    .sidebar-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #888;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .participant-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      position: relative;
+    }
+    .participant-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .participant-name {
+      font-size: 12px;
+      color: #ccc;
+      width: 56px;
+      flex-shrink: 0;
+    }
+    .bar-container {
+      flex: 1;
+      height: 16px;
+      position: relative;
+    }
+    .bar-volume, .bar-influence {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 7px;
+      border-radius: 2px;
+      transition: width 0.6s ease;
+    }
+    .bar-influence {
+      top: 9px;
+    }
+    .bar-legend {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 16px;
+      margin-top: -2px;
+    }
+    .bar-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      color: #666;
+    }
+    .bar-legend-swatch {
+      width: 14px;
+      height: 5px;
+      border-radius: 2px;
+    }
+    #scenario-description {
+      padding: 12px 40px 0;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .scenario-card {
+      background: #16213e;
+      border: 1px solid #2a2a4a;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+    }
+    .scenario-card h3 {
+      font-family: 'Fraunces', serif;
+      font-size: 16px;
+      color: #e94560;
+      margin-bottom: 4px;
+    }
+    .scenario-card p {
+      font-size: 13px;
+      color: #999;
+      line-height: 1.5;
+    }
+    .insight-callout {
+      background: rgba(233,69,96,0.06);
+      border-left: 3px solid #e94560;
+      padding: 10px 14px;
+      margin-top: 10px;
+      border-radius: 0 6px 6px 0;
+    }
+    .insight-callout p {
+      color: #ccc;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .insight-callout strong {
+      color: #e94560;
+    }
+    #timeline-marker {
+      font-size: 11px;
+      color: #f5a623;
+      padding: 0 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+      height: 18px;
+      font-weight: 500;
+    }
+    .source-line {
+      text-align: center;
+      font-size: 10px;
+      color: #555;
+      padding: 20px 0 30px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="header">
+  <h1>River Delta: Meeting Narrative Simulator</h1>
+  <div class="subtitle">Each tributary is a participant. Width shows influence, not just talk time. Contributions that others build on flow into the main channel. Points that get ignored run dry.</div>
+</div>
+
+<div id="controls">
+  <button class="scenario-btn active" data-scenario="0">The Usual Suspects</button>
+  <button class="scenario-btn" data-scenario="1">The Quiet Redirect</button>
+  <button class="scenario-btn" data-scenario="2">The Echo Chamber</button>
+  <button class="scenario-btn" data-scenario="3">The Healthy Meeting</button>
+  <div class="playback-controls">
+    <button class="speed-btn" data-speed="0.5">0.5×</button>
+    <button class="speed-btn active" data-speed="1">1×</button>
+    <button class="speed-btn" data-speed="2">2×</button>
+    <button class="play-btn" id="playPause">▶</button>
+  </div>
+</div>
+
+<div id="scenario-description"></div>
+<div id="timeline-marker"></div>
+
+<div id="main">
+  <div id="viz-container">
+    <svg id="viz"></svg>
+  </div>
+  <div id="sidebar">
+    <div class="sidebar-title">Volume vs. Influence</div>
+    <div class="bar-legend">
+      <div class="bar-legend-item"><div class="bar-legend-swatch" style="background:#555"></div>Talk time</div>
+      <div class="bar-legend-item"><div class="bar-legend-swatch" style="background:#f5a623"></div>Influence</div>
+    </div>
+    <div id="participant-bars"></div>
+  </div>
+</div>
+
+<div class="source-line">Simulated meeting data. River Delta prototype by Justin Nixon, 2026.</div>
+
+<script>
+// ─── Palette ───
+const P = {
+  bg: '#1a1a2e', surface: '#16213e', text: '#eaeaea', muted: '#555',
+  accent: '#e94560', highlight: '#f5a623',
+  scale: ['#e94560','#f5a623','#0f9b8e','#a78bfa','#34d399','#ff6b6b','#4ecdc4','#ffe66d']
+};
+
+// ─── Participants (shared across scenarios) ───
+const people = [
+  { id: 'A', name: 'Alex',   color: P.scale[0] },
+  { id: 'B', name: 'Blake',  color: P.scale[1] },
+  { id: 'C', name: 'Casey',  color: P.scale[2] },
+  { id: 'D', name: 'Dana',   color: P.scale[3] },
+  { id: 'E', name: 'Ellis',  color: P.scale[4] },
+  { id: 'F', name: 'Finley', color: P.scale[5] },
+  { id: 'G', name: 'Gray',   color: P.scale[6] },
+  { id: 'H', name: 'Harper', color: P.scale[7] }
+];
+const pMap = {};
+people.forEach(p => pMap[p.id] = p);
+
+// ─── Scenarios ───
+// type: 'new' | 'build' | 'redirect'
+// target: index of event being built on (for 'build') or redirected from (for 'redirect')
+const scenarios = [
+  {
+    title: 'The Usual Suspects',
+    description: 'Three voices dominate the 45-minute meeting. They talk a lot but mostly make new points that don\'t connect. Five participants barely speak. The river reveals: high volume produces dry, disconnected tributaries. Nobody is building toward a decision.',
+    insight: 'Volume without builds creates noise, not narrative. The three loudest participants produce the most orphaned contributions.',
+    events: [
+      { t: 1, s:'A', type:'new',      label:'Opens: Q3 numbers are down' },
+      { t: 2, s:'B', type:'new',      label:'Jumps to hiring plan' },
+      { t: 3, s:'A', type:'new',      label:'Pivots to budget model' },
+      { t: 4, s:'C', type:'build',    target:0, label:'Adds context on Q3 dip' },
+      { t: 5, s:'A', type:'new',      label:'Mentions competitor launch' },
+      { t: 6, s:'B', type:'new',      label:'New topic: team reorg' },
+      { t: 7, s:'A', type:'redirect', label:'Back to numbers' },
+      { t: 8, s:'B', type:'new',      label:'Headcount freeze idea' },
+      { t: 9, s:'D', type:'new',      label:'Asks about timeline' },
+      { t:10, s:'A', type:'new',      label:'Ignores, talks pricing' },
+      { t:11, s:'B', type:'build',    target:7, label:'Builds on headcount' },
+      { t:12, s:'A', type:'new',      label:'New: customer churn data' },
+      { t:13, s:'C', type:'new',      label:'Suggests customer survey' },
+      { t:14, s:'A', type:'new',      label:'Disagrees, more data first' },
+      { t:15, s:'B', type:'new',      label:'Mentions board meeting' },
+      { t:16, s:'E', type:'new',      label:'Tries: retention metrics' },
+      { t:17, s:'A', type:'new',      label:'Overrides with revenue view' },
+      { t:18, s:'B', type:'build',    target:14, label:'Agrees on data-first' },
+      { t:19, s:'A', type:'new',      label:'Action item suggestion' },
+      { t:20, s:'C', type:'build',    target:18, label:'Supports data approach' },
+      { t:21, s:'A', type:'new',      label:'Shifts to next quarter' },
+      { t:22, s:'B', type:'new',      label:'Resource allocation' },
+      { t:23, s:'A', type:'redirect', label:'Circles back to churn' },
+      { t:24, s:'F', type:'new',      label:'First words: asks for clarity' },
+      { t:25, s:'A', type:'new',      label:'Answers briefly, moves on' },
+      { t:26, s:'B', type:'new',      label:'Wraps: let\'s table this' },
+    ]
+  },
+  {
+    title: 'The Quiet Redirect',
+    description: 'Two loud voices fill the room. Then Dana, who has been silent for 15 minutes, makes one observation that redirects the entire conversation. Others build on Dana\'s point. Volume collapses as a proxy for influence.',
+    insight: 'Dana speaks twice in 45 minutes. Both contributions reshape the conversation. The river shows a thin tributary that suddenly becomes the main channel.',
+    events: [
+      { t: 1, s:'A', type:'new',      label:'Opens: migration timeline' },
+      { t: 2, s:'B', type:'build',    target:0, label:'Agrees on urgency' },
+      { t: 3, s:'A', type:'new',      label:'Proposes phased rollout' },
+      { t: 4, s:'B', type:'build',    target:2, label:'Adds risk factors' },
+      { t: 5, s:'A', type:'new',      label:'Discusses team capacity' },
+      { t: 6, s:'B', type:'new',      label:'Mentions vendor options' },
+      { t: 7, s:'A', type:'build',    target:5, label:'Doubles down on capacity' },
+      { t: 8, s:'C', type:'new',      label:'Quick question on scope' },
+      { t: 9, s:'A', type:'new',      label:'Answers, expands scope' },
+      { t:10, s:'B', type:'build',    target:8, label:'Adds scope concern' },
+      { t:11, s:'A', type:'new',      label:'Pushes for speed' },
+      { t:12, s:'B', type:'new',      label:'Cost analysis needed' },
+      { t:13, s:'A', type:'build',    target:11, label:'Speed over analysis' },
+      { t:14, s:'D', type:'redirect', label:'We\'re solving the wrong problem' },
+      { t:15, s:'E', type:'build',    target:13, label:'Agrees with Dana' },
+      { t:16, s:'C', type:'build',    target:13, label:'Dana\'s right, reframe' },
+      { t:17, s:'F', type:'build',    target:13, label:'This changes the scope' },
+      { t:18, s:'A', type:'build',    target:13, label:'Pauses... agrees' },
+      { t:19, s:'B', type:'build',    target:13, label:'Pivots to Dana\'s frame' },
+      { t:20, s:'G', type:'build',    target:13, label:'Adds implementation idea' },
+      { t:21, s:'D', type:'new',      label:'Proposes new success criteria' },
+      { t:22, s:'A', type:'build',    target:20, label:'Builds on new criteria' },
+      { t:23, s:'C', type:'build',    target:20, label:'Maps to team goals' },
+      { t:24, s:'E', type:'build',    target:20, label:'Timeline for new approach' },
+      { t:25, s:'B', type:'build',    target:20, label:'Resources for new path' },
+    ]
+  },
+  {
+    title: 'The Echo Chamber',
+    description: 'Alex, Blake, and Casey form a closed loop. They build exclusively on each other\'s points. The other five participants make new contributions that nobody picks up. Two parallel rivers that never merge: one flowing, one evaporating.',
+    insight: 'The in-group\'s river looks healthy in isolation. The visualization reveals that five voices are running dry. Influence is concentrated, not earned.',
+    events: [
+      { t: 1, s:'A', type:'new',      label:'Opens: platform strategy' },
+      { t: 2, s:'B', type:'build',    target:0, label:'Expands on strategy' },
+      { t: 3, s:'C', type:'build',    target:1, label:'Adds technical detail' },
+      { t: 4, s:'D', type:'new',      label:'Customer feedback differs' },
+      { t: 5, s:'A', type:'build',    target:2, label:'Continues internal thread' },
+      { t: 6, s:'E', type:'new',      label:'Risk from competitor' },
+      { t: 7, s:'B', type:'build',    target:4, label:'Reinforces A\'s direction' },
+      { t: 8, s:'F', type:'new',      label:'Proposes user research' },
+      { t: 9, s:'C', type:'build',    target:6, label:'Technical feasibility' },
+      { t:10, s:'A', type:'build',    target:8, label:'Agrees with Casey' },
+      { t:11, s:'G', type:'new',      label:'Budget constraint flag' },
+      { t:12, s:'B', type:'build',    target:9, label:'Adds A\'s earlier point' },
+      { t:13, s:'H', type:'new',      label:'Alternative approach idea' },
+      { t:14, s:'C', type:'build',    target:11, label:'Wraps back to strategy' },
+      { t:15, s:'A', type:'build',    target:13, label:'Synthesizes A-B-C view' },
+      { t:16, s:'D', type:'new',      label:'Restates customer concern' },
+      { t:17, s:'B', type:'build',    target:14, label:'Agrees with synthesis' },
+      { t:18, s:'E', type:'new',      label:'Competitor data point' },
+      { t:19, s:'C', type:'build',    target:16, label:'Plans next steps' },
+      { t:20, s:'A', type:'build',    target:18, label:'Locks in direction' },
+      { t:21, s:'F', type:'new',      label:'Still advocates research' },
+      { t:22, s:'B', type:'build',    target:19, label:'Final agreement' },
+    ]
+  },
+  {
+    title: 'The Healthy Meeting',
+    description: 'Contributions cross boundaries. Builds connect different participants. New points get picked up by someone outside the original speaker\'s orbit. The river braids: multiple tributaries weave together into a widening main channel.',
+    insight: 'Volume and influence roughly correlate but no single voice dominates. Builds create a dense mesh, not a linear chain. This is what shared understanding looks like.',
+    events: [
+      { t: 1, s:'A', type:'new',      label:'Frames the problem' },
+      { t: 2, s:'D', type:'build',    target:0, label:'Adds customer angle' },
+      { t: 3, s:'F', type:'build',    target:1, label:'Connects to data' },
+      { t: 4, s:'B', type:'new',      label:'Introduces constraint' },
+      { t: 5, s:'E', type:'build',    target:3, label:'Workaround for constraint' },
+      { t: 6, s:'C', type:'build',    target:2, label:'Merges data + customer' },
+      { t: 7, s:'G', type:'new',      label:'Risk flag from ops' },
+      { t: 8, s:'A', type:'build',    target:6, label:'Acknowledges risk' },
+      { t: 9, s:'H', type:'build',    target:5, label:'Expands workaround' },
+      { t:10, s:'D', type:'redirect', label:'Reframes around user need' },
+      { t:11, s:'B', type:'build',    target:9, label:'Adjusts constraint view' },
+      { t:12, s:'F', type:'build',    target:10, label:'Timeline implication' },
+      { t:13, s:'E', type:'new',      label:'Proposes phased approach' },
+      { t:14, s:'C', type:'build',    target:12, label:'Maps phase 1 scope' },
+      { t:15, s:'G', type:'build',    target:13, label:'Ops capacity for phase 1' },
+      { t:16, s:'H', type:'build',    target:13, label:'Metrics for success' },
+      { t:17, s:'A', type:'build',    target:15, label:'Synthesizes decision' },
+      { t:18, s:'D', type:'build',    target:16, label:'Agrees on criteria' },
+      { t:19, s:'B', type:'build',    target:16, label:'Commits resources' },
+      { t:20, s:'F', type:'new',      label:'Flags follow-up item' },
+      { t:21, s:'C', type:'build',    target:19, label:'Owns follow-up' },
+      { t:22, s:'E', type:'build',    target:20, label:'Assigns action items' },
+    ]
+  }
+];
+
+// ─── Layout ───
+const W = 720, H = 420;
+const margin = { top: 40, right: 20, bottom: 40, left: 80 };
+const iw = W - margin.left - margin.right;
+const ih = H - margin.top - margin.bottom;
+
+const svg = d3.select('#viz')
+  .attr('viewBox', `0 0 ${W} ${H}`)
+  .attr('preserveAspectRatio', 'xMidYMid meet')
+  .style('width', '100%');
+
+const defs = svg.append('defs');
+
+// Glow filter for active connections
+const glow = defs.append('filter').attr('id', 'glow');
+glow.append('feGaussianBlur').attr('stdDeviation', '2').attr('result', 'blur');
+const feMerge = glow.append('feMerge');
+feMerge.append('feMergeNode').attr('in', 'blur');
+feMerge.append('feMergeNode').attr('in', 'SourceGraphic');
+
+const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+// Layers
+const laneLayer = g.append('g').attr('class', 'lanes');
+const linkLayer = g.append('g').attr('class', 'links');
+const nodeLayer = g.append('g').attr('class', 'nodes');
+const annotLayer = g.append('g').attr('class', 'annotations');
+const axisLayer = g.append('g').attr('class', 'axis');
+
+// ─── State ───
+let currentScenario = 0;
+let playing = false;
+let playSpeed = 1;
+let playTimer = null;
+let visibleCount = 0;
+
+// ─── Scales ───
+let xScale, yScale;
+
+function setupScales(scenario) {
+  const maxT = d3.max(scenario.events, d => d.t);
+  xScale = d3.scaleLinear().domain([0, maxT + 1]).range([0, iw]);
+  yScale = d3.scaleBand()
+    .domain(people.map(p => p.id))
+    .range([0, ih])
+    .padding(0.15);
+}
+
+// ─── Compute influence ───
+function computeInfluence(events, upTo) {
+  const visible = events.slice(0, upTo);
+  const volume = {};
+  const influence = {};
+  people.forEach(p => { volume[p.id] = 0; influence[p.id] = 0; });
+
+  visible.forEach((ev, i) => {
+    volume[ev.s] = (volume[ev.s] || 0) + 1;
+    if ((ev.type === 'build' || ev.type === 'redirect') && ev.target !== undefined) {
+      const targetEv = events[ev.target];
+      if (targetEv) {
+        influence[targetEv.s] = (influence[targetEv.s] || 0) + 1;
+      }
+    }
+  });
+  return { volume, influence };
+}
+
+// ─── Check if a node is "orphaned" (new point nobody builds on) ───
+function isOrphaned(events, idx, upTo) {
+  const ev = events[idx];
+  if (ev.type !== 'new') return false;
+  // Check if any visible event builds on this one
+  for (let i = 0; i < upTo; i++) {
+    if ((events[i].type === 'build' || events[i].type === 'redirect') && events[i].target === idx) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// ─── Draw ───
+function render(scenario, count) {
+  const events = scenario.events;
+  const visible = events.slice(0, count);
+  const { volume, influence } = computeInfluence(events, count);
+
+  // Clear
+  laneLayer.selectAll('*').remove();
+  linkLayer.selectAll('*').remove();
+  nodeLayer.selectAll('*').remove();
+  annotLayer.selectAll('*').remove();
+  axisLayer.selectAll('*').remove();
+
+  // Swim lanes
+  people.forEach(p => {
+    laneLayer.append('rect')
+      .attr('x', 0)
+      .attr('y', yScale(p.id))
+      .attr('width', iw)
+      .attr('height', yScale.bandwidth())
+      .attr('fill', p.color)
+      .attr('opacity', 0.03)
+      .attr('rx', 3);
+
+    laneLayer.append('text')
+      .attr('x', -10)
+      .attr('y', yScale(p.id) + yScale.bandwidth() / 2)
+      .attr('text-anchor', 'end')
+      .attr('dominant-baseline', 'middle')
+      .attr('fill', volume[p.id] > 0 ? p.color : '#444')
+      .attr('font-size', '11px')
+      .attr('font-weight', volume[p.id] > 0 ? '600' : '400')
+      .text(p.name);
+  });
+
+  // Time axis
+  const maxT = d3.max(events, d => d.t);
+  const ticks = d3.range(0, maxT + 2, Math.max(1, Math.floor(maxT / 8)));
+  axisLayer.selectAll('.tick-line')
+    .data(ticks.filter(t => t > 0))
+    .join('line')
+    .attr('x1', d => xScale(d))
+    .attr('x2', d => xScale(d))
+    .attr('y1', -5)
+    .attr('y2', ih + 5)
+    .attr('stroke', '#222')
+    .attr('stroke-width', 0.5);
+
+  // Time label
+  axisLayer.append('text')
+    .attr('x', iw / 2)
+    .attr('y', ih + 28)
+    .attr('text-anchor', 'middle')
+    .attr('fill', '#555')
+    .attr('font-size', '10px')
+    .text('Meeting timeline →');
+
+  // Links (builds/redirects)
+  visible.forEach((ev, i) => {
+    if ((ev.type === 'build' || ev.type === 'redirect') && ev.target !== undefined && ev.target < events.length) {
+      const src = events[ev.target];
+      const x1 = xScale(src.t);
+      const y1 = yScale(src.s) + yScale.bandwidth() / 2;
+      const x2 = xScale(ev.t);
+      const y2 = yScale(ev.s) + yScale.bandwidth() / 2;
+
+      const midX = (x1 + x2) / 2;
+
+      const path = `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`;
+
+      linkLayer.append('path')
+        .attr('d', path)
+        .attr('fill', 'none')
+        .attr('stroke', ev.type === 'redirect' ? P.highlight : pMap[src.s].color)
+        .attr('stroke-width', ev.type === 'redirect' ? 2.5 : 1.5)
+        .attr('stroke-opacity', ev.type === 'redirect' ? 0.7 : 0.35)
+        .attr('stroke-dasharray', ev.type === 'redirect' ? '6,3' : 'none');
+    }
+  });
+
+  // Nodes
+  const tooltip = d3.select('#timeline-marker');
+
+  visible.forEach((ev, i) => {
+    const cx = xScale(ev.t);
+    const cy = yScale(ev.s) + yScale.bandwidth() / 2;
+    const orphaned = isOrphaned(events, i, count);
+    const p = pMap[ev.s];
+
+    // Influence ring for highly-referenced nodes
+    let refCount = 0;
+    for (let j = 0; j < count; j++) {
+      if ((events[j].type === 'build' || events[j].type === 'redirect') && events[j].target === i) {
+        refCount++;
+      }
+    }
+
+    if (refCount >= 2) {
+      nodeLayer.append('circle')
+        .attr('cx', cx)
+        .attr('cy', cy)
+        .attr('r', 8 + refCount * 2)
+        .attr('fill', 'none')
+        .attr('stroke', p.color)
+        .attr('stroke-width', 1)
+        .attr('stroke-opacity', 0.3)
+        .attr('filter', 'url(#glow)');
+    }
+
+    const node = nodeLayer.append('circle')
+      .attr('cx', cx)
+      .attr('cy', cy)
+      .attr('r', ev.type === 'redirect' ? 7 : (refCount > 0 ? 5 + refCount : 4.5))
+      .attr('fill', orphaned ? '#333' : p.color)
+      .attr('stroke', orphaned ? '#555' : 'none')
+      .attr('stroke-width', orphaned ? 1 : 0)
+      .attr('opacity', orphaned ? 0.4 : 0.9)
+      .style('cursor', 'pointer');
+
+    // Redirect marker
+    if (ev.type === 'redirect') {
+      nodeLayer.append('text')
+        .attr('x', cx)
+        .attr('y', cy + 1)
+        .attr('text-anchor', 'middle')
+        .attr('dominant-baseline', 'middle')
+        .attr('fill', '#1a1a2e')
+        .attr('font-size', '8px')
+        .attr('font-weight', '700')
+        .attr('pointer-events', 'none')
+        .text('↻');
+    }
+
+    node.on('mouseover', function() {
+      d3.select(this).attr('r', parseFloat(d3.select(this).attr('r')) + 2);
+      tooltip.text(`${p.name}: "${ev.label}" ${orphaned ? '(no one built on this)' : ev.type === 'redirect' ? '⟲ REDIRECT' : ev.type === 'build' ? '→ builds on ' + pMap[events[ev.target]?.s]?.name : '● new point'}`);
+    }).on('mouseout', function() {
+      d3.select(this).attr('r', parseFloat(d3.select(this).attr('r')) - 2);
+      tooltip.text('');
+    });
+  });
+
+  // Stream thickness indicators (cumulative influence behind active participants)
+  people.forEach(p => {
+    const myEvents = visible.filter(e => e.s === p.id);
+    if (myEvents.length < 2) return;
+    const inf = influence[p.id] || 0;
+    const streamWidth = Math.min(yScale.bandwidth() * 0.8, 4 + inf * 3);
+
+    const points = myEvents.map(e => [xScale(e.t), yScale(p.id) + yScale.bandwidth() / 2]);
+
+    if (points.length >= 2) {
+      const line = d3.line().curve(d3.curveBasis);
+      const baseY = yScale(p.id) + yScale.bandwidth() / 2;
+
+      // Upper path
+      const upper = points.map(pt => [pt[0], baseY - streamWidth / 2]);
+      const lower = [...points].reverse().map(pt => [pt[0], baseY + streamWidth / 2]);
+
+      const areaPath = d3.line().curve(d3.curveBasis)(upper) +
+        'L' + d3.line().curve(d3.curveBasis)(lower).slice(1) + 'Z';
+
+      laneLayer.append('path')
+        .attr('d', areaPath)
+        .attr('fill', p.color)
+        .attr('opacity', inf > 0 ? 0.08 + inf * 0.03 : 0.04);
+    }
+  });
+
+  // Update sidebar bars
+  const maxVol = Math.max(1, d3.max(Object.values(volume)));
+  const maxInf = Math.max(1, d3.max(Object.values(influence)));
+  const barScale = 100; // max percentage width
+
+  const barsContainer = d3.select('#participant-bars');
+  barsContainer.selectAll('.participant-row').remove();
+
+  people.forEach(p => {
+    const row = barsContainer.append('div').attr('class', 'participant-row');
+    row.append('div').attr('class', 'participant-dot').style('background', p.color);
+    row.append('div').attr('class', 'participant-name').text(p.name);
+    const barC = row.append('div').attr('class', 'bar-container');
+
+    barC.append('div').attr('class', 'bar-volume')
+      .style('background', '#555')
+      .style('width', (volume[p.id] / maxVol * barScale) + '%');
+
+    barC.append('div').attr('class', 'bar-influence')
+      .style('background', P.highlight)
+      .style('width', (influence[p.id] / maxInf * barScale) + '%');
+  });
+
+  // Scenario description
+  const descEl = d3.select('#scenario-description');
+  descEl.html('');
+  const card = descEl.append('div').attr('class', 'scenario-card');
+  card.append('h3').text(scenario.title);
+  card.append('p').text(scenario.description);
+
+  if (count >= events.length) {
+    const callout = card.append('div').attr('class', 'insight-callout');
+    callout.append('p').html(`<strong>What the river reveals:</strong> ${scenario.insight}`);
+  }
+}
+
+// ─── Playback ───
+function startPlayback() {
+  const scenario = scenarios[currentScenario];
+  if (visibleCount >= scenario.events.length) {
+    visibleCount = 0;
+  }
+  playing = true;
+  d3.select('#playPause').text('❚❚');
+
+  function tick() {
+    if (!playing) return;
+    visibleCount++;
+    if (visibleCount > scenario.events.length) {
+      stopPlayback();
+      return;
+    }
+    render(scenario, visibleCount);
+    playTimer = setTimeout(tick, 800 / playSpeed);
+  }
+  tick();
+}
+
+function stopPlayback() {
+  playing = false;
+  d3.select('#playPause').text('▶');
+  if (playTimer) clearTimeout(playTimer);
+}
+
+function loadScenario(idx) {
+  stopPlayback();
+  currentScenario = idx;
+  const scenario = scenarios[idx];
+  setupScales(scenario);
+  visibleCount = scenario.events.length;
+  render(scenario, visibleCount);
+
+  d3.selectAll('.scenario-btn').classed('active', false);
+  d3.selectAll('.scenario-btn').filter(function() {
+    return +this.dataset.scenario === idx;
+  }).classed('active', true);
+}
+
+// ─── Event Listeners ───
+d3.selectAll('.scenario-btn').on('click', function() {
+  loadScenario(+this.dataset.scenario);
+});
+
+d3.select('#playPause').on('click', function() {
+  if (playing) { stopPlayback(); }
+  else { startPlayback(); }
+});
+
+d3.selectAll('.speed-btn').on('click', function() {
+  playSpeed = +this.dataset.speed;
+  d3.selectAll('.speed-btn').classed('active', false);
+  d3.select(this).classed('active', true);
+});
+
+// ─── Init ───
+loadScenario(0);
+</script>
+
+</body>
+</html>

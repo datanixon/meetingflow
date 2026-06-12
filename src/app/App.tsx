@@ -1,0 +1,164 @@
+import { useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Header } from '../components/layout/Header';
+import { TabBar } from '../components/layout/TabBar';
+import { Sidebar } from '../components/layout/Sidebar';
+import { PlaybackControls } from '../components/shared/PlaybackControls';
+import { ScenarioSelector } from '../components/shared/ScenarioSelector';
+import { FilePicker } from '../components/shared/FilePicker';
+import { InsightCallout } from '../components/shared/InsightCallout';
+import { ToastStack } from '../components/shared/Toast';
+import { RiverDeltaViz } from '../components/river-delta/RiverDeltaViz';
+import { RiverDeltaSidebar } from '../components/river-delta/RiverDeltaSidebar';
+import { PulseViz } from '../components/pulse/PulseViz';
+import { PulseLegend } from '../components/pulse/PulseLegend';
+import { FractureMapViz } from '../components/fracture-map/FractureMapViz';
+import { AlignmentMeter } from '../components/fracture-map/AlignmentMeter';
+import { useMeetingStore } from '../store/meetingStore';
+import { allScenarios } from '../engine/scenarios';
+
+export default function App() {
+  const mode = useMeetingStore(s => s.mode);
+  const activeTab = useMeetingStore(s => s.activeTab);
+  const source = useMeetingStore(s => s.source);
+  const scenarioTitle = useMeetingStore(s => s.scenarioTitle);
+  const scenarioDescription = useMeetingStore(s => s.scenarioDescription);
+  const scenarioInsight = useMeetingStore(s => s.scenarioInsight);
+  const completed = useMeetingStore(s => s.completed);
+  const setScenarios = useMeetingStore(s => s.setScenarios);
+
+  useEffect(() => {
+    setScenarios(allScenarios);
+  }, [setScenarios]);
+
+  const tabSupported = !source || source.supportedKinds().includes(activeTab);
+
+  const renderViz = () => {
+    if (!source) {
+      const placeholders: Record<string, string> = {
+        scenarios: 'Select a scenario to start',
+        live: 'Load an audio file to start',
+      };
+      return (
+        <div
+          className="h-full min-h-[400px] flex items-center justify-center rounded-lg"
+          style={{ background: 'var(--shell-surface)' }}
+        >
+          <p className="text-sm" style={{ color: 'var(--shell-muted)' }}>
+            {placeholders[mode]}
+          </p>
+        </div>
+      );
+    }
+
+    if (!tabSupported) {
+      return (
+        <div
+          className="h-full min-h-[400px] flex items-center justify-center rounded-lg px-8 text-center"
+          style={{ background: 'var(--shell-surface)' }}
+        >
+          <p className="text-sm max-w-md" style={{ color: 'var(--shell-muted)' }}>
+            This lens requires transcript annotation. Try it in Scenarios mode.
+          </p>
+        </div>
+      );
+    }
+
+    switch (activeTab) {
+      case 'river': return <RiverDeltaViz />;
+      case 'pulse': return <PulseViz />;
+      case 'fracture': return <FractureMapViz />;
+      default: return null;
+    }
+  };
+
+  const renderSidebar = () => {
+    if (!source || !tabSupported) {
+      const labels: Record<string, string> = {
+        river: 'Volume vs. Influence',
+        pulse: 'Topic Legend',
+        fracture: 'Shared Understanding',
+      };
+      return (
+        <>
+          <div
+            className="text-[11px] uppercase tracking-wider font-semibold mb-3"
+            style={{ color: 'var(--shell-muted)' }}
+          >
+            {labels[activeTab]}
+          </div>
+          <p className="text-xs" style={{ color: 'var(--shell-muted)' }}>
+            {source ? 'Not available for this source.' : 'Load a source to see analytics.'}
+          </p>
+        </>
+      );
+    }
+
+    switch (activeTab) {
+      case 'river': return <RiverDeltaSidebar />;
+      case 'pulse': return <PulseLegend />;
+      case 'fracture': return <AlignmentMeter />;
+      default: return null;
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col" style={{ background: 'var(--shell-bg)' }}>
+      <Header />
+      <TabBar />
+
+      <div
+        className="px-8 py-3 flex items-center gap-4 flex-wrap"
+        style={{ borderBottom: '1px solid var(--shell-border)' }}
+      >
+        {mode === 'scenarios' ? <ScenarioSelector /> : <FilePicker />}
+        <div className="ml-auto flex items-center gap-2">
+          <PlaybackControls />
+        </div>
+      </div>
+
+      {scenarioTitle && mode === 'scenarios' && (
+        <div className="px-8 pt-3">
+          <div
+            className="rounded-lg px-4 py-3"
+            style={{ background: 'var(--shell-surface)', border: '1px solid var(--shell-border)' }}
+          >
+            <h3
+              className="text-base mb-1"
+              style={{ fontFamily: 'var(--font-display)', color: 'var(--shell-accent)' }}
+            >
+              {scenarioTitle}
+            </h3>
+            {scenarioDescription && (
+              <p className="text-[13px] leading-relaxed" style={{ color: 'var(--shell-muted)' }}>
+                {scenarioDescription}
+              </p>
+            )}
+            {completed && scenarioInsight && <InsightCallout insight={scenarioInsight} />}
+          </div>
+        </div>
+      )}
+
+      <div className="flex flex-1 px-8 py-3 gap-0 min-h-0">
+        <div className="flex-1 min-w-0">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+            >
+              {renderViz()}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+        <Sidebar>
+          {renderSidebar()}
+        </Sidebar>
+      </div>
+
+      <ToastStack />
+    </div>
+  );
+}

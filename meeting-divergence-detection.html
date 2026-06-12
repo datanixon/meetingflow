@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Divergence Detection: Concept Fracture Simulator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #faf7f2;
+      color: #2c2416;
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+    }
+    #header {
+      padding: 32px 40px 0;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-family: 'Fraunces', serif;
+      font-size: 28px;
+      color: #2c2416;
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #8a7968;
+      margin-bottom: 20px;
+      line-height: 1.5;
+      max-width: 800px;
+    }
+    #controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 0 40px;
+      max-width: 1200px;
+      margin: 0 auto 6px;
+    }
+    .scenario-btn {
+      background: #f0ebe1;
+      border: 1.5px solid #d4cab8;
+      color: #8a7968;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .scenario-btn:hover { border-color: #8a7968; color: #2c2416; }
+    .scenario-btn.active { border-color: #c0392b; color: #c0392b; background: rgba(192,57,43,0.04); }
+    .mode-toggle {
+      display: flex;
+      border: 1.5px solid #d4cab8;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-left: 16px;
+    }
+    .mode-btn {
+      background: #f0ebe1;
+      border: none;
+      color: #8a7968;
+      padding: 8px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mode-btn:first-child { border-right: 1px solid #d4cab8; }
+    .mode-btn.active { background: rgba(192,57,43,0.06); color: #c0392b; }
+    .playback-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-left: auto;
+    }
+    .play-btn {
+      background: #c0392b;
+      border: none;
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .play-btn:hover { background: #a33025; }
+    .speed-btn {
+      background: #f0ebe1;
+      border: 1px solid #d4cab8;
+      color: #8a7968;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .speed-btn.active { color: #e67e22; border-color: #e67e22; }
+    #scenario-card {
+      padding: 0 40px;
+      max-width: 1200px;
+      margin: 0 auto 4px;
+    }
+    .card {
+      background: #f0ebe1;
+      border: 1px solid #d4cab8;
+      border-radius: 8px;
+      padding: 14px 18px;
+    }
+    .card h3 {
+      font-family: 'Fraunces', serif;
+      font-size: 16px;
+      color: #c0392b;
+      margin-bottom: 4px;
+    }
+    .card p { font-size: 13px; color: #8a7968; line-height: 1.5; }
+    .insight-box {
+      background: rgba(192,57,43,0.04);
+      border-left: 3px solid #c0392b;
+      padding: 10px 14px;
+      margin-top: 10px;
+      border-radius: 0 6px 6px 0;
+    }
+    .insight-box p { color: #5a4a3a; font-size: 12px; line-height: 1.5; }
+    .insight-box strong { color: #c0392b; }
+    #main {
+      display: flex;
+      gap: 0;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+    #viz-container { flex: 1; min-width: 0; position: relative; }
+    #feed-panel {
+      width: 290px;
+      flex-shrink: 0;
+      padding: 8px 0 8px 20px;
+      max-height: 480px;
+      overflow-y: auto;
+    }
+    .feed-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #8a7968;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .feed-item {
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      border-radius: 5px;
+      background: #f0ebe1;
+      border-left: 3px solid #d4cab8;
+      transition: all 0.3s;
+    }
+    .feed-item.diverge { border-left-color: #c0392b; background: rgba(192,57,43,0.04); }
+    .feed-item.converge { border-left-color: #27ae60; background: rgba(39,174,96,0.04); }
+    .feed-item.latest { border-left-color: #e67e22; }
+    .feed-time { font-size: 10px; color: #a89880; font-weight: 500; }
+    .feed-speaker {
+      font-size: 10px; font-weight: 600; margin-top: 2px;
+    }
+    .feed-text { font-size: 12px; color: #5a4a3a; margin-top: 2px; line-height: 1.4; }
+    .feed-flag {
+      display: inline-block;
+      font-size: 9px;
+      padding: 2px 7px;
+      border-radius: 3px;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+    .flag-diverge { background: rgba(192,57,43,0.1); color: #c0392b; }
+    .flag-converge { background: rgba(39,174,96,0.1); color: #27ae60; }
+    .flag-bridge { background: rgba(41,128,185,0.1); color: #2980b9; }
+    #hover-info {
+      font-size: 11px;
+      color: #e67e22;
+      padding: 0 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+      height: 18px;
+      font-weight: 500;
+    }
+    .divergence-meter {
+      padding: 0 40px;
+      max-width: 1200px;
+      margin: 4px auto 0;
+    }
+    .meter-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #8a7968;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .meter-track {
+      height: 8px;
+      background: #e8e0d4;
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+    .meter-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.8s ease, background 0.5s;
+    }
+    .meter-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      color: #a89880;
+      margin-top: 2px;
+    }
+    .source-line {
+      text-align: center;
+      font-size: 10px;
+      color: #bfb5a5;
+      padding: 20px 0 30px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="header">
+  <h1>Divergence Detection: Concept Fracture Map</h1>
+  <div class="subtitle">When everyone nods but nobody agrees. Concepts start as unified nodes. When participants use the same word to mean different things, the node fractures. Distance between fragments shows how far apart the group actually is.</div>
+</div>
+
+<div id="controls">
+  <button class="scenario-btn active" data-scenario="0">False Agreement</button>
+  <button class="scenario-btn" data-scenario="1">Terminology Bridge</button>
+  <button class="scenario-btn" data-scenario="2">Gradual Drift</button>
+  <button class="scenario-btn" data-scenario="3">Alignment Moment</button>
+  <div class="mode-toggle">
+    <button class="mode-btn active" data-mode="manual">Manual</button>
+    <button class="mode-btn" data-mode="auto">Automated</button>
+  </div>
+  <div class="playback-controls">
+    <button class="speed-btn" data-speed="0.5">0.5×</button>
+    <button class="speed-btn active" data-speed="1">1×</button>
+    <button class="speed-btn" data-speed="2">2×</button>
+    <button class="play-btn" id="playPause">▶</button>
+  </div>
+</div>
+
+<div id="scenario-card"></div>
+
+<div class="divergence-meter">
+  <div class="meter-label">Shared Understanding</div>
+  <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
+  <div class="meter-labels"><span>Fractured</span><span>Aligned</span></div>
+</div>
+
+<div id="hover-info"></div>
+
+<div id="main">
+  <div id="viz-container">
+    <svg id="viz"></svg>
+  </div>
+  <div id="feed-panel">
+    <div class="feed-title" id="feed-label">Facilitator Flags</div>
+    <div id="feed-items"></div>
+  </div>
+</div>
+
+<div class="source-line">Simulated meeting data. Divergence Detection prototype by Justin Nixon, 2026.</div>
+
+<script>
+const P = {
+  bg: '#faf7f2', surface: '#f0ebe1', text: '#2c2416', muted: '#8a7968',
+  accent: '#c0392b', highlight: '#e67e22',
+  people: ['#c0392b','#e67e22','#27ae60','#2980b9','#8e44ad','#d35400'],
+  concepts: ['#34495e','#7f8c8d','#95a5a6','#2c3e50','#bdc3c7']
+};
+
+const PEOPLE = [
+  { id:'eng',  name:'Engineering', color: P.people[0] },
+  { id:'pm',   name:'Product',     color: P.people[1] },
+  { id:'ds',   name:'Data Science', color: P.people[2] },
+  { id:'exec', name:'Leadership',  color: P.people[3] },
+  { id:'ops',  name:'Operations',  color: P.people[4] },
+  { id:'ux',   name:'Design',      color: P.people[5] },
+];
+const pMap = {};
+PEOPLE.forEach(p => pMap[p.id] = p);
+
+/*
+  Node states:
+  - unified: single node, everyone agrees
+  - fracturing: node splits into fragments per participant interpretation
+  - bridged: two different terms recognized as same concept (merge)
+  - resolved: fracture healed, back to unified
+
+  Events drive state transitions on concept nodes.
+*/
+const scenarios = [
+  {
+    title: 'The False Agreement',
+    desc: '"Platform" is used 14 times in the meeting. Engineering means infrastructure. Product means the customer-facing product. Leadership means the business platform. Everyone nods. Nobody agrees. The node fractures into three fragments that drift apart.',
+    insight: 'Three people said "platform" and thought they were aligned. The fracture map shows 3 distinct meanings drifting apart from minute 8 onward. The meeting ended with everyone committed to a different version of the plan.',
+    concepts: [
+      { id:'platform', label:'Platform', x: 350, y: 200 },
+      { id:'migration', label:'Migration', x: 200, y: 300 },
+      { id:'timeline', label:'Timeline', x: 500, y: 300 },
+      { id:'success', label:'Success Metric', x: 350, y: 100 },
+    ],
+    events: [
+      { t:1,  type:'use',      concept:'platform', who:'pm',   ann:'PM introduces "platform" discussion', tx:'"The platform needs to support self-service by Q2..."', meaning:'Customer product' },
+      { t:3,  type:'use',      concept:'platform', who:'eng',  ann:'Engineering uses "platform" differently', tx:'"The platform layer needs containerization first..."', meaning:'Infrastructure' },
+      { t:4,  type:'use',      concept:'timeline', who:'pm',   ann:'Timeline discussed', tx:'"Q2 for the customer rollout..."' },
+      { t:5,  type:'use',      concept:'platform', who:'exec', ann:'Leadership adds third meaning', tx:'"The platform is our competitive moat..."', meaning:'Business model' },
+      { t:7,  type:'agree',    concept:'platform', ann:'Everyone nods. False alignment.', tx:'"Great, so we\'re all aligned on platform priority."' },
+      { t:8,  type:'fracture', concept:'platform', fragments:['eng','pm','exec'], ann:'DIVERGENCE: "Platform" means 3 things', tx:'System detects: "platform" used with 3 distinct semantic contexts' },
+      { t:10, type:'use',      concept:'migration', who:'eng', ann:'Migration discussed by engineering', tx:'"The migration to k8s is the platform work..."' },
+      { t:12, type:'use',      concept:'platform', who:'pm',   ann:'PM doubles down on product meaning', tx:'"Platform adoption metrics should be our north star..."', meaning:'Customer product' },
+      { t:14, type:'use',      concept:'success',  who:'exec', ann:'Success metric introduced', tx:'"Revenue per platform user is the metric..."', meaning:'Business model' },
+      { t:16, type:'use',      concept:'success',  who:'eng',  ann:'Eng defines success differently', tx:'"Uptime and latency. That\'s platform success..."', meaning:'Infrastructure' },
+      { t:17, type:'fracture', concept:'success', fragments:['eng','exec'], ann:'DIVERGENCE: "Success" splits too', tx:'System detects: success metric defined with 2 incompatible scopes' },
+      { t:19, type:'use',      concept:'timeline', who:'exec', ann:'Timeline pressure', tx:'"We need the platform delivered by Q2..."' },
+      { t:20, type:'use',      concept:'timeline', who:'eng',  ann:'Timeline mismatch', tx:'"Infrastructure migration is Q3 at earliest..."' },
+      { t:22, type:'fracture', concept:'timeline', fragments:['eng','exec'], ann:'DIVERGENCE: Timeline means different deliverables', tx:'System detects: Q2 and Q3 dates refer to different deliverables' },
+      { t:24, type:'use',      concept:'platform', who:'pm',   ann:'PM still on different page', tx:'"Let\'s commit to platform launch at the all-hands..."', meaning:'Customer product' },
+    ]
+  },
+  {
+    title: 'The Terminology Bridge',
+    desc: 'Engineering says "data contracts." Product says "trust layer." Data science says "validation rules." Three different terms for overlapping concepts. The visualization shows isolated nodes that should be connected. A facilitator bridges them.',
+    insight: 'Three teams had been building toward the same concept using different vocabulary. The bridge reveals 60% overlap. Without the visualization, they would have built three separate systems.',
+    concepts: [
+      { id:'contracts', label:'Data Contracts', x: 180, y: 180 },
+      { id:'trust',     label:'Trust Layer',    x: 350, y: 180 },
+      { id:'validation', label:'Validation Rules', x: 520, y: 180 },
+      { id:'governance', label:'Governance', x: 350, y: 320 },
+      { id:'quality',    label:'Data Quality', x: 200, y: 320 },
+    ],
+    events: [
+      { t:1,  type:'use',    concept:'contracts',  who:'eng',  ann:'Eng introduces data contracts', tx:'"We need data contracts between producer and consumer..."' },
+      { t:3,  type:'use',    concept:'trust',       who:'pm',   ann:'PM introduces trust layer', tx:'"The trust layer validates every metric before it surfaces..."' },
+      { t:5,  type:'use',    concept:'validation',  who:'ds',   ann:'DS introduces validation rules', tx:'"Our validation rules catch schema drift and null rates..."' },
+      { t:7,  type:'use',    concept:'governance',  who:'exec', ann:'Leadership wants governance', tx:'"We need a governance framework across all data products..."' },
+      { t:9,  type:'use',    concept:'contracts',  who:'eng',  ann:'Eng goes deeper on contracts', tx:'"Contracts enforce schema, SLAs, and freshness guarantees..."' },
+      { t:10, type:'use',    concept:'trust',       who:'pm',   ann:'PM goes deeper on trust', tx:'"Trust layer = confidence score + lineage + validation..."' },
+      { t:12, type:'bridge', concepts:['contracts','trust'], ann:'BRIDGE: Contracts and trust layer overlap', tx:'System detects: "data contracts" and "trust layer" share 4 attributes: schema, SLA, validation, lineage' },
+      { t:14, type:'use',    concept:'validation',  who:'ds',   ann:'DS expands validation', tx:'"Validation includes anomaly detection and threshold checks..."' },
+      { t:16, type:'bridge', concepts:['trust','validation'], ann:'BRIDGE: Trust layer subsumes validation', tx:'System detects: "validation rules" is a subset of "trust layer" functionality' },
+      { t:18, type:'use',    concept:'quality',     who:'ops',  ann:'Ops adds data quality', tx:'"Data quality dashboards need to consume these signals..."' },
+      { t:20, type:'bridge', concepts:['governance','contracts'], ann:'BRIDGE: Governance includes contracts', tx:'System detects: "governance" is the organizational wrapper around "data contracts"' },
+      { t:22, type:'use',    concept:'trust',       who:'pm',   ann:'PM synthesizes', tx:'"Trust layer is the product. Contracts, validation, governance are inputs..."' },
+      { t:24, type:'merge',  target:'trust', sources:['contracts','validation'], ann:'MERGE: Team aligns on shared vocabulary', tx:'"We\'re all building the same thing with different names. Let\'s call it the trust layer."' },
+    ]
+  },
+  {
+    title: 'The Gradual Drift',
+    desc: 'The team starts aligned on "MVP." Over 30 minutes, each function quietly adds their own requirements until "MVP" means five different things. The node starts unified and slowly, imperceptibly fractures. By the end, the fragments are scattered.',
+    insight: 'Nobody disagreed. Nobody argued. The concept simply expanded in different directions for each person until "MVP" became meaningless. The drift was invisible in the conversation but obvious in the map.',
+    concepts: [
+      { id:'mvp',      label:'MVP', x: 350, y: 200 },
+      { id:'scope',    label:'Scope', x: 180, y: 120 },
+      { id:'launch',   label:'Launch Criteria', x: 520, y: 120 },
+      { id:'customer', label:'Target Customer', x: 350, y: 340 },
+    ],
+    events: [
+      { t:1,  type:'use',      concept:'mvp', who:'pm',   ann:'PM defines MVP', tx:'"MVP is core workflow plus basic reporting..."', meaning:'Core + reporting' },
+      { t:3,  type:'use',      concept:'mvp', who:'eng',  ann:'Eng agrees on MVP', tx:'"Makes sense. Core workflow, no integrations yet..."', meaning:'Core only' },
+      { t:4,  type:'use',      concept:'scope',  who:'pm', ann:'Scope discussed', tx:'"Scope is tight. Four screens, one workflow..."' },
+      { t:6,  type:'use',      concept:'mvp', who:'ux',   ann:'Design expands MVP', tx:'"MVP needs onboarding. Without it, users churn day 1..."', meaning:'Core + onboarding' },
+      { t:8,  type:'use',      concept:'mvp', who:'ds',   ann:'DS expands MVP', tx:'"MVP should include the recommendation engine. It\'s the differentiator..."', meaning:'Core + ML' },
+      { t:10, type:'use',      concept:'launch', who:'pm', ann:'Launch criteria set', tx:'"Launch when core workflow has 80% task completion..."' },
+      { t:11, type:'fracture', concept:'mvp', fragments:['pm','eng','ux'], ann:'DRIFT DETECTED: MVP expanding silently', tx:'System detects: "MVP" scope has diverged across 3 participants' },
+      { t:13, type:'use',      concept:'mvp', who:'exec', ann:'Exec adds to MVP', tx:'"MVP needs enterprise SSO. We can\'t launch without it..."', meaning:'Core + SSO' },
+      { t:15, type:'use',      concept:'customer', who:'pm', ann:'Customer definition', tx:'"Target is mid-market teams of 10-50..."' },
+      { t:17, type:'use',      concept:'mvp', who:'ops',  ann:'Ops adds to MVP', tx:'"MVP has to include monitoring and alerting..."', meaning:'Core + ops' },
+      { t:18, type:'fracture', concept:'mvp', fragments:['pm','eng','ux','ds','exec','ops'], ann:'FULL FRACTURE: MVP means 6 things', tx:'System detects: "MVP" now has 6 distinct definitions. Estimated scope: 3x original.' },
+      { t:20, type:'use',      concept:'scope', who:'eng', ann:'Eng flags scope', tx:'"If MVP includes all of this, it\'s a 6-month build..."' },
+      { t:22, type:'use',      concept:'launch', who:'exec', ann:'Exec contradicts', tx:'"We launch in 8 weeks. Whatever\'s in by then is MVP..."' },
+      { t:23, type:'fracture', concept:'launch', fragments:['eng','exec'], ann:'DIVERGENCE: Launch criteria split', tx:'System detects: "launch" defined by feature completeness (eng) vs. calendar date (exec)' },
+      { t:25, type:'use',      concept:'mvp', who:'pm',   ann:'PM tries to redefine', tx:'"We need to get back to a shared definition..."' },
+    ]
+  },
+  {
+    title: 'The Alignment Moment',
+    desc: '"Migration" fractures at minute 8 into three meanings: data migration, team migration, and platform migration. At minute 18, the facilitator catches it and forces a definition session. Fragments pull back together. The fracture heals.',
+    insight: 'The fracture was caught in 10 minutes instead of being discovered 2 sprints later. The facilitator saw the map diverging and intervened. Total meeting cost of the alignment: 6 minutes. Estimated cost of not catching it: 3 weeks of rework.',
+    concepts: [
+      { id:'migration', label:'Migration', x: 350, y: 200 },
+      { id:'risk',      label:'Risk', x: 200, y: 130 },
+      { id:'timeline2', label:'Timeline', x: 500, y: 130 },
+      { id:'rollback',  label:'Rollback Plan', x: 350, y: 330 },
+    ],
+    events: [
+      { t:1,  type:'use',      concept:'migration', who:'pm',   ann:'PM opens migration topic', tx:'"Migration is our Q1 priority. Let\'s align on plan..."', meaning:'Platform migration' },
+      { t:3,  type:'use',      concept:'migration', who:'eng',  ann:'Eng discusses migration', tx:'"Migration requires downtime windows and data validation..."', meaning:'Data migration' },
+      { t:5,  type:'use',      concept:'risk',      who:'pm',   ann:'Risk assessment', tx:'"Key risk is customer impact during the cutover..."' },
+      { t:6,  type:'use',      concept:'migration', who:'ops',  ann:'Ops interprets migration', tx:'"The team migration to the new org structure affects capacity..."', meaning:'Team reorg' },
+      { t:8,  type:'fracture', concept:'migration', fragments:['pm','eng','ops'], ann:'DIVERGENCE: Migration means 3 things', tx:'System detects: "migration" used in 3 contexts: platform (PM), data (eng), team (ops)' },
+      { t:10, type:'use',      concept:'timeline2', who:'eng',  ann:'Eng sets data timeline', tx:'"Data migration needs 4 weeks for validation alone..."' },
+      { t:12, type:'use',      concept:'timeline2', who:'pm',   ann:'PM sets platform timeline', tx:'"Platform cutover is scheduled for Feb 15..."' },
+      { t:13, type:'fracture', concept:'timeline2', fragments:['eng','pm'], ann:'DIVERGENCE: Timelines don\'t match', tx:'System detects: 2 timeline references to different migration workstreams' },
+      { t:14, type:'use',      concept:'risk',      who:'ops',  ann:'Ops flags risk', tx:'"If the team reorg happens during the data migration..."' },
+      { t:16, type:'use',      concept:'rollback',  who:'eng',  ann:'Rollback planning', tx:'"We need a rollback plan for the data migration..."' },
+      { t:18, type:'resolve',  concept:'migration', ann:'FACILITATOR INTERVENES: Forces definition session', tx:'"Hold on. I\'m hearing three different migrations. Let\'s define them separately."' },
+      { t:20, type:'use',      concept:'migration', who:'pm',   ann:'PM clarifies scope', tx:'"Platform migration = customer-facing cutover. Different from data and team..."' },
+      { t:22, type:'resolve',  concept:'timeline2', ann:'Timelines realigned', tx:'"Two timelines: data migration Feb 1-15, platform cutover Feb 20..."' },
+      { t:24, type:'use',      concept:'risk',      who:'ops',  ann:'Risk matrix updated', tx:'"Team reorg paused until after both migrations complete..."' },
+      { t:26, type:'use',      concept:'rollback',  who:'eng',  ann:'Rollback plan confirmed', tx:'"Rollback triggers defined. Team aligned on shared definitions."' },
+    ]
+  }
+];
+
+// ─── SVG ───
+const W = 680, H = 460;
+const svg = d3.select('#viz')
+  .attr('viewBox', `0 0 ${W} ${H}`)
+  .attr('preserveAspectRatio', 'xMidYMid meet')
+  .style('width', '100%');
+
+const defs = svg.append('defs');
+
+// Fracture glow
+const fracGlow = defs.append('filter').attr('id', 'fracGlow').attr('x', '-50%').attr('y', '-50%').attr('width', '200%').attr('height', '200%');
+fracGlow.append('feGaussianBlur').attr('stdDeviation', '4').attr('result', 'blur');
+const fm = fracGlow.append('feMerge');
+fm.append('feMergeNode').attr('in', 'blur');
+fm.append('feMergeNode').attr('in', 'SourceGraphic');
+
+const linkGroup = svg.append('g');
+const nodeGroup = svg.append('g');
+const labelGroup = svg.append('g');
+
+// ─── State ───
+let currentScenario = 0;
+let mode = 'manual';
+let playing = false;
+let playSpeed = 1;
+let playTimer = null;
+let visibleCount = 0;
+
+function computeState(scenario, count) {
+  const events = scenario.events.slice(0, count);
+  const concepts = JSON.parse(JSON.stringify(scenario.concepts));
+  const cMap = {};
+  concepts.forEach(c => {
+    c.state = 'unified';
+    c.fragments = [];
+    c.bridges = [];
+    c.mentions = 0;
+    c.lastWho = null;
+    cMap[c.id] = c;
+  });
+
+  let divergenceScore = 0;
+  let totalConcepts = concepts.length;
+  let fractures = 0;
+
+  events.forEach(ev => {
+    if (ev.type === 'use' && cMap[ev.concept]) {
+      cMap[ev.concept].mentions++;
+      cMap[ev.concept].lastWho = ev.who;
+    }
+    if (ev.type === 'fracture' && cMap[ev.concept]) {
+      cMap[ev.concept].state = 'fractured';
+      cMap[ev.concept].fragments = ev.fragments;
+      fractures++;
+    }
+    if (ev.type === 'bridge' && ev.concepts) {
+      ev.concepts.forEach(cid => {
+        if (cMap[cid]) cMap[cid].bridges.push(ev.concepts.filter(x => x !== cid));
+      });
+    }
+    if (ev.type === 'merge' && cMap[ev.target]) {
+      cMap[ev.target].state = 'merged';
+      ev.sources.forEach(sid => {
+        if (cMap[sid]) cMap[sid].state = 'absorbed';
+      });
+    }
+    if (ev.type === 'resolve' && cMap[ev.concept]) {
+      cMap[ev.concept].state = 'resolved';
+      cMap[ev.concept].fragments = [];
+      fractures = Math.max(0, fractures - 1);
+    }
+  });
+
+  const alignmentPct = Math.max(0, Math.min(100, 100 - (fractures / Math.max(1, totalConcepts)) * 100));
+
+  return { concepts, cMap, events, alignmentPct };
+}
+
+function render(scenario, count) {
+  const { concepts, cMap, events, alignmentPct } = computeState(scenario, count);
+
+  nodeGroup.selectAll('*').remove();
+  labelGroup.selectAll('*').remove();
+  linkGroup.selectAll('*').remove();
+
+  // Draw bridges
+  concepts.forEach(c => {
+    if (c.bridges.length > 0) {
+      const seen = new Set();
+      c.bridges.flat().forEach(bid => {
+        const key = [c.id, bid].sort().join('-');
+        if (seen.has(key)) return;
+        seen.add(key);
+        const target = cMap[bid];
+        if (!target) return;
+        linkGroup.append('line')
+          .attr('x1', c.x).attr('y1', c.y)
+          .attr('x2', target.x).attr('y2', target.y)
+          .attr('stroke', '#2980b9')
+          .attr('stroke-width', 2.5)
+          .attr('stroke-dasharray', '6,4')
+          .attr('opacity', 0.5);
+
+        const mx = (c.x + target.x) / 2;
+        const my = (c.y + target.y) / 2;
+        labelGroup.append('text')
+          .attr('x', mx).attr('y', my - 8)
+          .attr('text-anchor', 'middle')
+          .attr('fill', '#2980b9')
+          .attr('font-size', '9px')
+          .attr('font-weight', '600')
+          .text('BRIDGE');
+      });
+    }
+  });
+
+  concepts.forEach(c => {
+    if (c.state === 'absorbed') return;
+
+    const isUnified = c.state === 'unified' || c.state === 'resolved' || c.state === 'merged';
+    const isFractured = c.state === 'fractured';
+
+    if (isFractured && c.fragments.length > 0) {
+      // Draw fragment nodes in a ring around the original position
+      const n = c.fragments.length;
+      const radius = 28 + n * 8;
+
+      // Ghost center
+      nodeGroup.append('circle')
+        .attr('cx', c.x).attr('cy', c.y)
+        .attr('r', 20)
+        .attr('fill', 'none')
+        .attr('stroke', '#d4cab8')
+        .attr('stroke-width', 1)
+        .attr('stroke-dasharray', '3,3')
+        .attr('opacity', 0.5);
+
+      c.fragments.forEach((fid, i) => {
+        const angle = (2 * Math.PI / n) * i - Math.PI / 2;
+        const fx = c.x + Math.cos(angle) * radius;
+        const fy = c.y + Math.sin(angle) * radius;
+        const person = pMap[fid];
+
+        // Tension line
+        linkGroup.append('line')
+          .attr('x1', c.x).attr('y1', c.y)
+          .attr('x2', fx).attr('y2', fy)
+          .attr('stroke', P.accent)
+          .attr('stroke-width', 1)
+          .attr('stroke-dasharray', '2,2')
+          .attr('opacity', 0.3);
+
+        // Fragment node
+        nodeGroup.append('circle')
+          .attr('cx', fx).attr('cy', fy)
+          .attr('r', 14)
+          .attr('fill', person?.color || '#888')
+          .attr('opacity', 0.8)
+          .attr('filter', 'url(#fracGlow)')
+          .style('cursor', 'pointer')
+          .on('mouseover', function() {
+            d3.select(this).attr('r', 17);
+            const evs = events.filter(e => e.concept === c.id && e.who === fid && e.meaning);
+            const meaning = evs.length > 0 ? evs[evs.length - 1].meaning : '(no specific definition)';
+            d3.select('#hover-info').text(`${person?.name || fid}: "${c.label}" = ${meaning}`);
+          })
+          .on('mouseout', function() {
+            d3.select(this).attr('r', 14);
+            d3.select('#hover-info').text('');
+          });
+
+        // Fragment label
+        labelGroup.append('text')
+          .attr('x', fx).attr('y', fy + 24)
+          .attr('text-anchor', 'middle')
+          .attr('fill', person?.color || '#888')
+          .attr('font-size', '9px')
+          .attr('font-weight', '600')
+          .text(person?.name || fid);
+      });
+
+      // Concept label above ghost
+      labelGroup.append('text')
+        .attr('x', c.x).attr('y', c.y - 28)
+        .attr('text-anchor', 'middle')
+        .attr('fill', P.accent)
+        .attr('font-size', '12px')
+        .attr('font-weight', '700')
+        .attr('font-family', 'Fraunces, serif')
+        .text('⚠ ' + c.label);
+
+    } else {
+      // Unified / resolved / merged node
+      const r = c.state === 'merged' ? 28 : (12 + Math.min(c.mentions * 3, 16));
+      const fillColor = c.state === 'resolved' ? '#27ae60' : c.state === 'merged' ? '#2980b9' : '#34495e';
+      const strokeColor = c.state === 'resolved' ? '#27ae60' : c.state === 'merged' ? '#2980b9' : '#7f8c8d';
+
+      nodeGroup.append('circle')
+        .attr('cx', c.x).attr('cy', c.y)
+        .attr('r', r)
+        .attr('fill', fillColor)
+        .attr('opacity', c.mentions > 0 ? 0.8 : 0.25)
+        .attr('stroke', strokeColor)
+        .attr('stroke-width', c.state === 'resolved' || c.state === 'merged' ? 2.5 : 1)
+        .style('cursor', 'pointer')
+        .on('mouseover', function() {
+          d3.select(this).attr('r', r + 3);
+          const status = c.state === 'resolved' ? '✓ Aligned' : c.state === 'merged' ? '⊕ Merged' : `${c.mentions} mentions`;
+          d3.select('#hover-info').text(`${c.label}: ${status}`);
+        })
+        .on('mouseout', function() {
+          d3.select(this).attr('r', r);
+          d3.select('#hover-info').text('');
+        });
+
+      if (c.state === 'resolved') {
+        nodeGroup.append('text')
+          .attr('x', c.x).attr('y', c.y + 4)
+          .attr('text-anchor', 'middle')
+          .attr('fill', '#fff')
+          .attr('font-size', '14px')
+          .attr('font-weight', '700')
+          .attr('pointer-events', 'none')
+          .text('✓');
+      }
+      if (c.state === 'merged') {
+        nodeGroup.append('text')
+          .attr('x', c.x).attr('y', c.y + 4)
+          .attr('text-anchor', 'middle')
+          .attr('fill', '#fff')
+          .attr('font-size', '13px')
+          .attr('font-weight', '700')
+          .attr('pointer-events', 'none')
+          .text('⊕');
+      }
+
+      labelGroup.append('text')
+        .attr('x', c.x).attr('y', c.y + r + 16)
+        .attr('text-anchor', 'middle')
+        .attr('fill', fillColor)
+        .attr('font-size', '12px')
+        .attr('font-weight', '600')
+        .attr('font-family', 'Fraunces, serif')
+        .text(c.label);
+    }
+  });
+
+  // Meter
+  const meter = d3.select('#meterFill');
+  meter.style('width', alignmentPct + '%')
+    .style('background', alignmentPct > 70 ? '#27ae60' : alignmentPct > 40 ? '#e67e22' : '#c0392b');
+
+  // Scenario card
+  const cardEl = d3.select('#scenario-card');
+  cardEl.html('');
+  const card = cardEl.append('div').attr('class', 'card');
+  card.append('h3').text(scenario.title);
+  card.append('p').text(scenario.desc);
+  if (count >= scenario.events.length) {
+    const ins = card.append('div').attr('class', 'insight-box');
+    ins.append('p').html(`<strong>What the fracture map reveals:</strong> ${scenario.insight}`);
+  }
+
+  // Feed
+  d3.select('#feed-label').text(mode === 'manual' ? 'Facilitator Flags' : 'Semantic Analysis Feed');
+  const feedEl = d3.select('#feed-items');
+  feedEl.html('');
+  const visible = scenario.events.slice(0, count);
+  visible.slice().reverse().forEach((ev, i) => {
+    const isDiverge = ev.type === 'fracture';
+    const isConverge = ev.type === 'resolve' || ev.type === 'merge';
+    const isBridge = ev.type === 'bridge';
+
+    const item = feedEl.append('div')
+      .attr('class', 'feed-item' + (isDiverge ? ' diverge' : '') + (isConverge ? ' converge' : '') + (i === 0 ? ' latest' : ''));
+
+    item.append('div').attr('class', 'feed-time').text(`${ev.t}:00`);
+    if (ev.who) {
+      item.append('div').attr('class', 'feed-speaker')
+        .style('color', pMap[ev.who]?.color || '#888')
+        .text(pMap[ev.who]?.name || ev.who);
+    }
+    item.append('div').attr('class', 'feed-text')
+      .text(mode === 'manual' ? ev.ann : ev.tx);
+
+    if (isDiverge) {
+      item.append('span').attr('class', 'feed-flag flag-diverge').text('DIVERGENCE');
+    }
+    if (isConverge) {
+      item.append('span').attr('class', 'feed-flag flag-converge').text('RESOLVED');
+    }
+    if (isBridge) {
+      item.append('span').attr('class', 'feed-flag flag-bridge').text('BRIDGE');
+    }
+  });
+}
+
+// ─── Playback ───
+function startPlayback() {
+  const scenario = scenarios[currentScenario];
+  if (visibleCount >= scenario.events.length) visibleCount = 0;
+  playing = true;
+  d3.select('#playPause').text('❚❚');
+  function tick() {
+    if (!playing) return;
+    visibleCount++;
+    if (visibleCount > scenario.events.length) { stopPlayback(); return; }
+    render(scenario, visibleCount);
+    playTimer = setTimeout(tick, 1000 / playSpeed);
+  }
+  tick();
+}
+
+function stopPlayback() {
+  playing = false;
+  d3.select('#playPause').text('▶');
+  if (playTimer) clearTimeout(playTimer);
+}
+
+function loadScenario(idx) {
+  stopPlayback();
+  currentScenario = idx;
+  visibleCount = scenarios[idx].events.length;
+  render(scenarios[idx], visibleCount);
+  d3.selectAll('.scenario-btn').classed('active', false);
+  d3.selectAll('.scenario-btn').filter(function() { return +this.dataset.scenario === idx; }).classed('active', true);
+}
+
+d3.selectAll('.scenario-btn').on('click', function() { loadScenario(+this.dataset.scenario); });
+d3.select('#playPause').on('click', function() { playing ? stopPlayback() : startPlayback(); });
+d3.selectAll('.speed-btn').on('click', function() {
+  playSpeed = +this.dataset.speed;
+  d3.selectAll('.speed-btn').classed('active', false);
+  d3.select(this).classed('active', true);
+});
+d3.selectAll('.mode-btn').on('click', function() {
+  mode = this.dataset.mode;
+  d3.selectAll('.mode-btn').classed('active', false);
+  d3.select(this).classed('active', true);
+  render(scenarios[currentScenario], visibleCount);
+});
+
+loadScenario(0);
+</script>
+</body>
+</html>
