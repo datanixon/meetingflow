@@ -33,8 +33,8 @@ Each lens started as a self-contained, zero-build HTML prototype — open the fi
 ## Quickstart
 
 ```sh
-git clone https://github.com/datanixon/meeting-magic.git
-cd meeting-magic
+git clone https://github.com/datanixon/meetingflow.git
+cd meetingflow
 npm ci
 npm run dev
 ```
