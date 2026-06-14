@@ -2,7 +2,7 @@
 
 **Date:** 2026-06-14
 **Repo:** `C:\Users\jnixo\meetingflow` (origin `github.com/datanixon/meetingflow`, private)
-**Branch:** `main`, clean, synced with origin at `b113a1c` (Plan 7 merge).
+**Branch:** `main`, clean, synced with origin at `1fedc71` (Plan 8 merge).
 
 ## What this project became
 
@@ -30,34 +30,25 @@ offline with zero config; LLM is an opt-in upgrade (run `server/` + set
   Spec: `docs/superpowers/specs/2026-06-14-trust-ui-design.md`
   Plan: `docs/superpowers/plans/2026-06-14-trust-ui.md`
 
-## Next: Plan 8 — Speaker review / alias (NOT STARTED, separate future item)
+- ✅ **Plan 8** — Speaker review / alias (a Plan-7 deferral, not in the original
+  roadmap). Pre-extraction review step: merge duplicate speaker labels, rename the
+  canonical, exclude noise speakers, so River share + Fracture fragments run on
+  clean identities. Pure `suggestAliases` + `normalizeUtterances` (`src/intake/`,
+  TDD); the `NormalizationPlan` rides the `/api/extract` body so offline + remote
+  normalize identically (server applies the shared helper). Atomic `loadFile` split
+  into `parseFile → confirmExtraction → cancelReview` (review only when ≥2
+  speakers). New `SpeakerReview` component. Merged. Offline + remote Playwright-verified.
+  Spec: `docs/superpowers/specs/2026-06-14-speaker-review-design.md`
+  Plan: `docs/superpowers/plans/2026-06-14-speaker-review.md`
 
-The one Trust-UI feature deferred out of Plan 7 during brainstorming. **Not part
-of the original roadmap** — a follow-on enhancement.
+## No planned work remaining
 
-- **Goal (from the v1 design spec, "Speaker review"):** after parse, surface the
-  detected speakers + proposed alias merges (collapse "John Smith"/"John"); let
-  the user correct them **before extraction runs**, so River share/turn math and
-  participant ids are right.
-- **Why it's its own plan:** it breaks the current **atomic** `load → extract →
-  render` flow into `parse → review → confirm → extract`, and requires re-running
-  extraction after the user edits aliases. Independent of the Plan-7 display cluster.
-- **Carry-forward facts for Plan 8:**
-  - `parseTranscript(filename, content)` already returns `speakers: string[]`
-    (distinct, in first-appearance order) — the raw material for the review UI.
-  - The atomic flow to split: `TranscriptPicker.onChange` (async) → store
-    `loadFile` (async, `Promise<void>`) → `buildFileResult` (async; remote vs
-    offline branch on `VITE_EXTRACT_URL`) → `new FileSource(result)` → `attachSource`.
-    Speaker review must interpose between parse and extract — i.e. parse first,
-    show the review, then run `buildFileResult`/extract on confirm.
-  - Spec alignment: the v1 design (`2026-06-13-file-intake-extraction-design.md`,
-    "Speaker normalization" + "Intake UI & states → Speaker review") describes it;
-    the Trust UI spec (`2026-06-14-trust-ui-design.md`, "Out of scope") explicitly
-    defers it here.
-  - **This is creative UI work** — brainstorm → spec → plan before implementing
-    (the Plan-7 cycle is the template).
+The 7-plan pivot + the Plan-8 enhancement are all merged. Possible future ideas
+(no spec/plan): persisted speaker directory across files; phonetic alias matching
+("Bob"/"Robert"); in-live-viz SVG evidence click targets; persisted alert history.
+Each would start a fresh brainstorm → spec → plan → execute cycle.
 
-## Workflow used (repeat it for Plan 8)
+## Workflow used (repeat it for any future plan)
 
 Superpowers subagent-driven development. For NEW creative work: brainstorm →
 write spec (`docs/superpowers/specs/`) → user approves → write plan
@@ -90,7 +81,7 @@ are each **evaluated, not blindly applied** — several were rejected with reaso
 ## Verify current state
 
 ```sh
-npm test                 # 120 passing across 25 files
+npm test                 # 134 passing across 27 files
 npx tsc -b               # exit 0
 npm run typecheck:server # exit 0
 npm run build            # exit 0
@@ -106,14 +97,15 @@ echo 'VITE_EXTRACT_URL=/api/extract' >> .env.local && npm run dev   # terminal 2
 #  .env.local file, not `VITE_EXTRACT_URL=/api/extract npm run dev`.)
 ```
 
-## Prompt to paste into the new session (Plan 8)
+## Prompt to paste into the new session
 
 > Continue the MeetingFlow project. Read `docs/superpowers/HANDOFF.md` for full
-> context. The 7-plan LLM pivot is complete and merged to `main`. Next is Plan 8
-> — speaker review / alias editing — which is NOT yet specced. Use superpowers
-> brainstorming → write a spec → (I approve) → writing-plans → subagent-driven
-> execution (branch off `main`, Sonnet implementer per task with TDD for pure
-> logic, spec + code-quality review per task, evaluate—don't blindly apply—
-> reviewer findings, final whole-branch review, Playwright smoke, then merge to
-> local `main` and push). Carry-forward facts and the design references are in the
-> handoff's "Plan 8" section.
+> context. The 7-plan LLM pivot plus the Plan-8 speaker-review enhancement are all
+> complete and merged to `main` — there is no planned work outstanding. If I
+> describe new work, treat it as a fresh feature: superpowers brainstorming → write
+> a spec → (I approve) → writing-plans → subagent-driven execution (branch off
+> `main`, Sonnet implementer per task with TDD for pure logic, spec + code-quality
+> review per task, evaluate—don't blindly apply—reviewer findings, final
+> whole-branch review, Playwright smoke for UI, then merge to local `main` and
+> push). The "Key contracts" + "Verify current state" sections capture the
+> invariants and commands.
