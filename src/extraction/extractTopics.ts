@@ -1,0 +1,66 @@
+import type { Topic, PulseWeight } from '../store/types';
+import type { PulseToken } from '../sources/types';
+import type { Utterance } from '../intake/types';
+import { pulsePalette } from '../viz/palettes';
+import { contentWords, cap } from './tokenize';
+
+const MAX_TOPICS = 5;
+
+function shortLabel(label: string): string {
+  return label.length > 12 ? label.slice(0, 10) + '..' : label;
+}
+
+export function extractTopics(
+  utterances: Utterance[],
+): { topics: Topic[]; tokens: PulseToken[] } {
+  const wordsByUtterance = utterances.map(u => contentWords(u.text));
+
+  const freq = new Map<string, number>();
+  const firstSeen = new Map<string, number>();
+  wordsByUtterance.forEach((words, i) => {
+    words.forEach(w => {
+      freq.set(w, (freq.get(w) ?? 0) + 1);
+      if (!firstSeen.has(w)) firstSeen.set(w, i);
+    });
+  });
+
+  const topTerms = [...freq.entries()]
+    .filter(([, c]) => c >= 2)
+    .sort((a, b) => b[1] - a[1] || firstSeen.get(a[0])! - firstSeen.get(b[0])!)
+    .slice(0, MAX_TOPICS)
+    .map(([w]) => w);
+
+  const topics: Topic[] = topTerms.map((w, i) => ({
+    id: w,
+    label: cap(w),
+    shortLabel: shortLabel(cap(w)),
+    color: pulsePalette.topics[i % pulsePalette.topics.length],
+  }));
+
+  const tokens: PulseToken[] = [];
+  utterances.forEach((u, i) => {
+    const words = wordsByUtterance[i];
+    let best: string | null = null;
+    let bestCount = 0;
+    for (const term of topTerms) {
+      const c = words.filter(w => w === term).length;
+      if (c > bestCount) {
+        bestCount = c;
+        best = term;
+      }
+    }
+    if (best !== null) {
+      const weight = Math.min(3, Math.max(1, bestCount)) as PulseWeight;
+      tokens.push({
+        kind: 'pulse',
+        topic: cap(best),
+        weight,
+        startSec: u.startSec ?? 0,
+        evidence: { sourceIndices: [u.index], quote: u.text },
+        degraded: true,
+      });
+    }
+  });
+
+  return { topics, tokens };
+}

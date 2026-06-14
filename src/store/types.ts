@@ -24,10 +24,12 @@ export interface RiverEvent extends BaseEvent {
 }
 
 // --- Pulse Events ---
+export type PulseWeight = 1 | 2 | 3;
+
 export interface PulseEvent extends BaseEvent {
   kind: 'pulse';
   topic: string;
-  weight: 1 | 2 | 3;
+  weight: PulseWeight;
   label: string;
   transcript?: string;
   marker?: string;

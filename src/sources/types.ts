@@ -1,6 +1,11 @@
-import type { Participant, Topic, Concept, TabId } from '../store/types';
+import type { Participant, Topic, Concept, TabId, PulseWeight } from '../store/types';
 
 // --- Tokens emitted on the three streams ---
+
+export interface TokenEvidence {
+  sourceIndices: number[];
+  quote: string;
+}
 
 export interface RiverToken {
   kind: 'river';
@@ -12,14 +17,18 @@ export interface RiverToken {
   startSec: number;
   endSec: number;
   isFinal: boolean;
+  evidence?: TokenEvidence;
+  degraded?: boolean;
 }
 
 export interface PulseToken {
   kind: 'pulse';
   topic: string;
-  weight: 1 | 2 | 3;
+  weight: PulseWeight;
   marker?: string;
   startSec: number;
+  evidence?: TokenEvidence;
+  degraded?: boolean;
 }
 
 export interface FractureToken {
@@ -32,6 +41,8 @@ export interface FractureToken {
   mergeTarget?: string;
   speaker?: string;
   startSec: number;
+  evidence?: TokenEvidence;
+  degraded?: boolean;
 }
 
 export type StreamToken = RiverToken | PulseToken | FractureToken;
