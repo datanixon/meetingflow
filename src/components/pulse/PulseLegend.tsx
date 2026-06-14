@@ -1,13 +1,18 @@
 import { useMeetingStore } from '../../store/meetingStore';
+import { DegradedBadge } from '../shared/DegradedBadge';
 
 export function PulseLegend() {
   const topics = useMeetingStore(s => s.topics);
   const topicState = useMeetingStore(s => s.topicState);
+  const degraded = useMeetingStore(s => s.pulseTokens.some(t => t.degraded));
 
   return (
     <div>
-      <div className="text-[11px] uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--shell-muted)' }}>
-        Topics
+      <div className="flex items-center gap-2 mb-3">
+        <span className="text-[11px] uppercase tracking-wider font-semibold" style={{ color: 'var(--shell-muted)' }}>
+          Topics
+        </span>
+        {degraded && <DegradedBadge />}
       </div>
       <div className="flex flex-col gap-2">
         {topics.map(t => {

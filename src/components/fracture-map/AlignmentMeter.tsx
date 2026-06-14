@@ -1,5 +1,6 @@
 import { useMeetingStore } from '../../store/meetingStore';
 import { fracturePalette } from '../../viz/palettes';
+import { DegradedBadge } from '../shared/DegradedBadge';
 
 const STATE_COLORS = {
   unified: fracturePalette.converge,
@@ -13,6 +14,7 @@ const STATE_COLORS = {
 export function AlignmentMeter() {
   const conceptsState = useMeetingStore(s => s.conceptsState);
   const { snapshots, alignmentScore } = conceptsState;
+  const degraded = useMeetingStore(s => s.fractureTokens.some(t => t.degraded));
 
   const scoreColor = alignmentScore >= 70
     ? STATE_COLORS.unified
@@ -30,8 +32,11 @@ export function AlignmentMeter() {
 
   return (
     <div>
-      <div className="text-[11px] uppercase tracking-wider font-semibold mb-3" style={{ color: fracturePalette.muted }}>
-        Shared Understanding
+      <div className="flex items-center gap-2 mb-3">
+        <span className="text-[11px] uppercase tracking-wider font-semibold" style={{ color: fracturePalette.muted }}>
+          Shared Understanding
+        </span>
+        {degraded && <DegradedBadge />}
       </div>
 
       <div className="flex items-end gap-2 mb-4">
