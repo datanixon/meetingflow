@@ -32,7 +32,7 @@ describe('extractRiver', () => {
   it('classifies a redirect cue as redirect, targeting prev speaker', () => {
     const { tokens } = extractRiver(U);
     expect(tokens[2].type).toBe('redirect');
-    expect(tokens[2].target).toBe('Bob');
+    expect(tokens[2].target).toBeUndefined();
   });
 
   it('classifies same-speaker continuation with no cue as new', () => {

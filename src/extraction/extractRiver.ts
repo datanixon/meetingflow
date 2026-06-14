@@ -5,7 +5,7 @@ import { riverPalette } from '../viz/palettes';
 
 // Cue phrases that signal a speaker is steering the conversation elsewhere.
 const REDIRECT =
-  /\b(actually|but wait|wait,|no |hold on|let'?s switch|moving on|different (?:topic|direction|approach)|disagree|instead|push(?:ing)? back)\b/i;
+  /\b(actually|but wait|wait|no\b|hold on|let'?s switch|moving on|different (?:topic|direction|approach)|disagree|instead|push(?:ing)? back)\b/i;
 
 export function extractRiver(
   utterances: Utterance[],
@@ -29,14 +29,11 @@ export function extractRiver(
 
     if (i === 0) {
       type = 'new';
-    } else if (REDIRECT.test(u.text)) {
-      type = 'redirect';
+    } else if (prev!.speaker !== u.speaker) {
+      type = REDIRECT.test(u.text) ? 'redirect' : 'build';
       target = prev!.speaker;
-    } else if (prev && prev.speaker !== u.speaker) {
-      type = 'build';
-      target = prev.speaker;
-    } else {
-      type = 'new';
+    } else if (REDIRECT.test(u.text)) {
+      type = 'redirect'; // same-speaker self-correction; no cross-speaker target
     }
 
     const startSec = u.startSec ?? 0;
@@ -46,7 +43,7 @@ export function extractRiver(
       kind: 'river',
       speaker: u.speaker,
       type,
-      target,
+      ...(target !== undefined ? { target } : {}),
       label: u.text.split(/\s+/).slice(0, 6).join(' '),
       startSec,
       endSec,
