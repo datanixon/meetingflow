@@ -66,6 +66,7 @@ interface MeetingStore {
   pendingFilename: string | null;
   pendingContent: string | null;
   speakerGroups: SpeakerGroup[];
+  loadedFilename: string | null;
 
   // Raw token buffers (for renderers that need history)
   riverTokens: RiverToken[];
@@ -146,6 +147,7 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
   pendingFilename: null,
   pendingContent: null,
   speakerGroups: [],
+  loadedFilename: null,
 
   riverTokens: [],
   pulseTokens: [],
@@ -188,6 +190,7 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
       pendingFilename: null,
       pendingContent: null,
       speakerGroups: [],
+      loadedFilename: null,
     });
   },
 
@@ -227,7 +230,13 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
     set({ pendingFilename: filename, pendingContent: content });
 
     if (parsed.speakers.length < 2) {
-      await get().confirmExtraction(); // nothing to review — extract straight away
+      // nothing to review — extract straight away; clear pending if it fails
+      try {
+        await get().confirmExtraction();
+      } catch (err) {
+        set({ pendingFilename: null, pendingContent: null });
+        throw err;
+      }
       return;
     }
     set({ reviewing: true, speakerGroups: suggestAliases(parsed.speakers) });
@@ -250,6 +259,7 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
       pendingFilename: null,
       pendingContent: null,
       speakerGroups: [],
+      loadedFilename: pendingFilename,
     });
   },
 

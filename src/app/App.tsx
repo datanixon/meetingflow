@@ -32,6 +32,7 @@ export default function App() {
   const viewMode = useMeetingStore(s => s.viewMode);
   const setViewMode = useMeetingStore(s => s.setViewMode);
   const reviewing = useMeetingStore(s => s.reviewing);
+  const pendingFilename = useMeetingStore(s => s.pendingFilename);
   const setScenarios = useMeetingStore(s => s.setScenarios);
 
   useEffect(() => {
@@ -42,7 +43,7 @@ export default function App() {
 
   const renderViz = () => {
     if (reviewing) {
-      return <SpeakerReview />;
+      return <SpeakerReview key={pendingFilename ?? 'review'} />;
     }
 
     if (!source) {

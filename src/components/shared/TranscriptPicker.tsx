@@ -4,7 +4,7 @@ import { useMeetingStore } from '../../store/meetingStore';
 export function TranscriptPicker() {
   const inputRef = useRef<HTMLInputElement>(null);
   const parseFile = useMeetingStore(s => s.parseFile);
-  const [filename, setFilename] = useState<string | null>(null);
+  const loadedFilename = useMeetingStore(s => s.loadedFilename);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -21,7 +21,6 @@ export function TranscriptPicker() {
     try {
       const text = await file.text();
       await parseFile(file.name, text);
-      setFilename(file.name);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not read this file.');
     } finally {
@@ -43,11 +42,11 @@ export function TranscriptPicker() {
           color: 'var(--shell-muted)',
         }}
       >
-        {busy ? 'Extracting…' : filename ? 'Change transcript' : 'Load transcript'}
+        {busy ? 'Extracting…' : loadedFilename ? 'Change transcript' : 'Load transcript'}
       </button>
-      {filename && (
+      {loadedFilename && (
         <span className="text-xs" style={{ color: 'var(--shell-muted)' }}>
-          {filename}
+          {loadedFilename}
         </span>
       )}
       {error && (
