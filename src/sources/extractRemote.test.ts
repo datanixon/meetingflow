@@ -64,7 +64,7 @@ describe('extractRemote', () => {
       ok: true,
       status: 200,
       json: async () => { throw new Error('bad json'); },
-    }) as Response));
+    }) as unknown as Response));
     await expect(extractRemote('a.txt', 'x', '/api/extract')).rejects.toThrow(/extraction/i);
   });
 });
