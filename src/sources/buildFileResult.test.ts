@@ -31,6 +31,7 @@ describe('buildFileResult (remote — VITE_EXTRACT_URL set)', () => {
       result: {
         context: { participants: [{ id: 'Z', name: 'Z', color: '#000' }], topics: [], concepts: [], sessionDurationSec: 5 },
         tokens: [{ kind: 'pulse', topic: 'Roadmap', weight: 1, startSec: 0 }],
+        utterances: [],
       },
     };
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => serverResult }) as Response));

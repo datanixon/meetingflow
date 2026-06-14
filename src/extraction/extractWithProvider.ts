@@ -60,5 +60,5 @@ export async function extractWithProvider(
     scenarioMetaphor: 'combined',
   };
 
-  return { context, tokens };
+  return { context, tokens, utterances: parsed.utterances };
 }

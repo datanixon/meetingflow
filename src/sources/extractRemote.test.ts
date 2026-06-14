@@ -11,6 +11,7 @@ function makeResult(degraded: boolean): ExtractionResult {
       sessionDurationSec: 10,
     },
     tokens: [{ kind: 'pulse', topic: 'Roadmap', weight: 2, startSec: 0, ...(degraded ? { degraded: true } : {}) }],
+    utterances: [],
   };
 }
 
@@ -61,6 +62,11 @@ describe('extractRemote', () => {
 
   it('throws the generic error when result has a context but no tokens array', async () => {
     mockFetch(() => ({ body: { ok: true, result: { context: { participants: [], topics: [], concepts: [], sessionDurationSec: 0 } } } }));
+    await expect(extractRemote('a.txt', 'x', '/api/extract')).rejects.toThrow(/extraction/i);
+  });
+
+  it('throws the generic error when result has context + tokens but no utterances array', async () => {
+    mockFetch(() => ({ body: { ok: true, result: { context: { participants: [], topics: [], concepts: [], sessionDurationSec: 0 }, tokens: [] } } }));
     await expect(extractRemote('a.txt', 'x', '/api/extract')).rejects.toThrow(/extraction/i);
   });
 
