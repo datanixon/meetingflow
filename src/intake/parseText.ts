@@ -15,8 +15,9 @@ export function parseText(content: string): Utterance[] {
     if (/^#{1,6}\s/.test(line) || line.startsWith('>')) continue; // md headers / quotes
 
     const m = line.match(SPEAKER_LINE);
-    if (m && m[1].trim().split(/\s+/).length <= 4) {
-      current = { index: utterances.length, speaker: m[1].trim(), text: m[2].trim() };
+    const speaker = m ? m[1].trim() : '';
+    if (m && speaker.split(/\s+/).length <= 4) {
+      current = { index: utterances.length, speaker, text: m[2].trim() };
       utterances.push(current);
     } else if (current) {
       current.text += ' ' + line;

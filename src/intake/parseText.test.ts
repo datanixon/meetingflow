@@ -32,4 +32,15 @@ describe('parseText', () => {
     expect(out[0].speaker).toBe('Alice');
     expect(out[0].text).toBe('the plan is this: ship it');
   });
+
+  it('appends continuation lines to an Unknown-speaker utterance', () => {
+    const out = parseText('rambling\ncontinued');
+    expect(out).toHaveLength(1);
+    expect(out[0]).toEqual({ index: 0, speaker: 'Unknown', text: 'rambling continued' });
+  });
+
+  it('handles CRLF line endings', () => {
+    const out = parseText('Alice: Hello\r\nBob: Hi');
+    expect(out).toHaveLength(2);
+  });
 });
