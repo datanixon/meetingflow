@@ -30,6 +30,6 @@ export class HeuristicExtractor implements TranscriptExtractor {
       scenarioMetaphor: 'combined',
     };
 
-    return { context, tokens };
+    return { context, tokens, utterances: parsed.utterances };
   }
 }

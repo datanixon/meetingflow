@@ -11,6 +11,7 @@ function makeResult(degraded: boolean): ExtractionResult {
       sessionDurationSec: 10,
     },
     tokens: [{ kind: 'pulse', topic: 'Roadmap', weight: 2, startSec: 0, ...(degraded ? { degraded: true } : {}) }],
+    utterances: [],
   };
 }
 
