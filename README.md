@@ -1,6 +1,6 @@
 # MeetingFlow
 
-A real-time meeting dynamics visualizer: it streams diarized speech tokens — from live audio or scripted scenarios — into three D3 lenses that show who holds the floor, where attention is going, and when a team's language is drifting apart.
+A meeting-transcript analyzer: drop in a `.vtt/.srt/.txt/.md` transcript and it extracts who holds the floor, where attention goes, and when a team's language is drifting apart — rendered through three D3 lenses plus a post-run summary with click-to-evidence on every flag. Runs fully offline with zero config; an optional thin backend upgrades the analysis to LLM-grade. (Scripted scenarios and live audio are supporting modes behind the same pipeline.)
 
 <!-- TODO(justin): replace this block with a screenshot or short GIF of the
      Combined "Quarterly Review" scenario playing — all three lenses live. -->
@@ -8,13 +8,35 @@ A real-time meeting dynamics visualizer: it streams diarized speech tokens — f
 
 ## What it demonstrates
 
-**React/D3 integration done cleanly.** React owns every container; D3 owns the SVG internals. Visualization components are thin wrappers (ref + effect), and all D3 rendering lives in pure functions in `src/viz/` that take an SVG selection, data, and config. Neither library fights the other for the DOM.
+**Transcript → semantic tokens → visualization.** A transcript is parsed to a
+canonical `Utterance[]`, then an extraction layer (`src/extraction/`) emits the
+rich tokens the lenses consume: River is a transparent offline heuristic; Pulse
+and Fracture are heuristic offline or LLM-grade via a pluggable provider. Every
+token cites its source utterance(s), so flags are inspectable, not opaque.
 
-**Live diarized transcription feeding real-time visualization.** In Live Audio mode, multi-speaker audio streams to Deepgram over a websocket, and diarized tokens drive the River Delta lens as they arrive.
+**An evidence-linked trust model.** A post-run overview summarizes all three
+lenses; clicking any flag opens a drawer showing the exact cited transcript
+lines. Offline Pulse/Fracture flags are badged "heuristic — no LLM" so
+approximate results aren't mistaken for LLM-grade.
 
-**A streaming token pipeline.** One rendering pipeline, two interchangeable token sources behind a common `TokenSource` interface. Each lens subscribes to its own token kind and renders from incrementally computed calculator state (`src/engine/streaming*.ts`) — no replaying history on every frame. Toast alerts fire when thresholds are crossed (floor dominance, topic fixation, alignment drop).
+**Speaker normalization before analysis.** A pre-extraction review merges
+duplicate speaker labels, renames the canonical, and excludes noise speakers, so
+floor share and concept fractures run on clean identities.
 
-**Graceful degradation.** Without an API key the app runs fully offline in Scenarios mode: scripted timelines exercise all three lenses end-to-end, so the whole pipeline is demoable with zero external dependencies.
+**One pipeline, interchangeable sources.** File, Scenario, and Live Audio sources
+all implement a common `TokenSource` interface; each lens renders from
+incrementally computed calculator state (`src/engine/streaming*.ts`) — no
+replaying history per frame. Toast alerts fire on threshold crossings (floor
+dominance, topic fixation, alignment drop).
+
+**React/D3 integration done cleanly.** React owns every container; D3 owns the
+SVG internals. Visualization components are thin wrappers (ref + effect); all D3
+rendering lives in pure functions in `src/viz/` taking an SVG selection, data,
+and config.
+
+**Graceful degradation.** Zero config, no key, no backend: `npm run dev` analyzes
+a transcript offline. The LLM backend and live-audio (Deepgram, River-only) modes
+are optional upgrades layered on top.
 
 ## The three lenses
 
@@ -39,9 +61,12 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173/. Scenarios mode works immediately, no key required.
+Open http://localhost:5173/. In **File** mode, load a transcript (try
+`public/sample-meeting.txt` or `public/sample-dupe-speakers.txt`) — it works
+immediately, offline, no key. **Scenarios** mode runs scripted demos with zero
+input.
 
-For Live Audio mode, copy `.env.example` to `.env.local` and add a Deepgram API key as `VITE_DEEPGRAM_API_KEY`. Live audio drives River Delta only — Pulse and Fracture Map need topic and concept annotations that raw transcription can't produce, so try those in Scenarios mode.
+For Live Audio mode (legacy, River Delta only), copy `.env.example` to `.env.local` and add a Deepgram API key as `VITE_DEEPGRAM_API_KEY`. Pulse and Fracture Map need topic and concept extraction that raw transcription can't produce, so use File or Scenarios mode for those.
 
 For **LLM-grade File mode** (optional), run the extraction server alongside the
 dev server and point the client at it:
@@ -62,14 +87,20 @@ Fracture). See `server/README.md` for the service details.
 
 ```
 src/
-  sources/          TokenSource interface, ScenarioSource, LiveAudioSource
+  intake/           parsers, canonical Utterance, timing synth, suggestAliases, normalizeUtterances
+  extraction/       heuristic river/pulse/fracture, provider interface, MockProvider,
+                    extractWithProvider (chunk/validate/dedupe), HeuristicExtractor
+  sources/          TokenSource interface; ScenarioSource, FileSource, LiveAudioSource;
+                    buildFileResult, extractRemote
+  overview/         pure overview derivations + evidence line mapping
   engine/           streamingInfluence, streamingTopics, streamingConcepts, alerts
   store/            Zustand store + types
-  components/       layout, river-delta, pulse, fracture-map, shared
+  components/       layout, river-delta, pulse, fracture-map, overview, shared
   viz/              d3-river, d3-stream, d3-fracture renderers + palettes
+server/             optional /api/extract service: HTTP entry, handler, providerFactory, ClaudeProvider
 ```
 
-Stack: React 19, TypeScript, Vite, D3 v7, Tailwind CSS v4, Zustand, Framer Motion (UI transitions only), Deepgram SDK.
+Stack: React 19, TypeScript, Vite, D3 v7, Tailwind CSS v4, Zustand, Framer Motion (UI transitions only). Optional backend: Node HTTP + `@anthropic-ai/sdk` + `zod`. Live audio: Deepgram SDK.
 
 ## How this was built
 
