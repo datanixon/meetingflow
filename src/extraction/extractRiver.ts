@@ -31,7 +31,7 @@ export function extractRiver(
       type = 'new';
     } else if (prev!.speaker !== u.speaker) {
       type = REDIRECT.test(u.text) ? 'redirect' : 'build';
-      target = prev!.speaker;
+      target = `river-${prev!.index}`;
     } else if (REDIRECT.test(u.text)) {
       type = 'redirect'; // same-speaker self-correction; no cross-speaker target
     }
@@ -40,6 +40,7 @@ export function extractRiver(
     const endSec = u.endSec ?? startSec + 1;
 
     return {
+      id: `river-${u.index}`,
       kind: 'river',
       speaker: u.speaker,
       type,

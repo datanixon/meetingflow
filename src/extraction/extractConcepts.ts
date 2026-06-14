@@ -9,11 +9,13 @@ const COLS = 3;
 export function extractConcepts(
   utterances: Utterance[],
 ): { concepts: Concept[]; tokens: FractureToken[] } {
+  const wordsByUtterance = utterances.map(u => contentWords(u.text));
+
   const speakersOf = new Map<string, Set<string>>();
   const firstSeen = new Map<string, number>();
 
   utterances.forEach((u, i) => {
-    contentWords(u.text).forEach(w => {
+    wordsByUtterance[i].forEach(w => {
       if (!firstSeen.has(w)) firstSeen.set(w, i);
       if (!speakersOf.has(w)) speakersOf.set(w, new Set());
       speakersOf.get(w)!.add(u.speaker);
@@ -39,7 +41,7 @@ export function extractConcepts(
   const tokens: FractureToken[] = [];
   for (const w of candidates) {
     const label = cap(w);
-    const mentions = utterances.filter(u => contentWords(u.text).includes(w));
+    const mentions = utterances.filter((_u, idx) => wordsByUtterance[idx].includes(w));
     if (mentions.length === 0) continue;
 
     const first = mentions[0];
@@ -62,7 +64,7 @@ export function extractConcepts(
         fragments: [first.speaker, second.speaker],
         speaker: second.speaker,
         startSec: second.startSec ?? 0,
-        evidence: { sourceIndices: [first.index, second.index], quote: second.text },
+        evidence: { sourceIndices: [first.index, second.index], quote: first.text },
         degraded: true,
       });
     }

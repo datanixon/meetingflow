@@ -21,12 +21,14 @@ describe('extractRiver', () => {
     const { tokens } = extractRiver(U);
     expect(tokens[0].type).toBe('new');
     expect(tokens[0].target).toBeUndefined();
+    expect(tokens[0].id).toBe('river-0');
   });
 
-  it('classifies a cross-speaker non-cue utterance as build, targeting prev speaker', () => {
+  it('classifies a cross-speaker non-cue utterance as build, targeting prev token', () => {
     const { tokens } = extractRiver(U);
     expect(tokens[1].type).toBe('build');
-    expect(tokens[1].target).toBe('Alice');
+    expect(tokens[1].target).toBe('river-0');
+    expect(tokens[1].id).toBe('river-1');
   });
 
   it('classifies a redirect cue as redirect, targeting prev speaker', () => {
