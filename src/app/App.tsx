@@ -10,6 +10,7 @@ import { TranscriptPicker } from '../components/shared/TranscriptPicker';
 import { InsightCallout } from '../components/shared/InsightCallout';
 import { ToastStack } from '../components/shared/Toast';
 import { EvidenceDrawer } from '../components/shared/EvidenceDrawer';
+import { OverviewView } from '../components/overview/OverviewView';
 import { RiverDeltaViz } from '../components/river-delta/RiverDeltaViz';
 import { RiverDeltaSidebar } from '../components/river-delta/RiverDeltaSidebar';
 import { PulseViz } from '../components/pulse/PulseViz';
@@ -27,6 +28,8 @@ export default function App() {
   const scenarioDescription = useMeetingStore(s => s.scenarioDescription);
   const scenarioInsight = useMeetingStore(s => s.scenarioInsight);
   const completed = useMeetingStore(s => s.completed);
+  const viewMode = useMeetingStore(s => s.viewMode);
+  const setViewMode = useMeetingStore(s => s.setViewMode);
   const setScenarios = useMeetingStore(s => s.setScenarios);
 
   useEffect(() => {
@@ -65,6 +68,10 @@ export default function App() {
           </p>
         </div>
       );
+    }
+
+    if (viewMode === 'overview') {
+      return <OverviewView />;
     }
 
     switch (activeTab) {
@@ -117,7 +124,23 @@ export default function App() {
         {mode === 'scenarios' && <ScenarioSelector />}
         {mode === 'file' && <TranscriptPicker />}
         {mode === 'live' && <FilePicker />}
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-3">
+          {mode === 'file' && source && (
+            <div className="flex items-center gap-1 rounded-md p-0.5" style={{ background: 'var(--shell-surface)', border: '1px solid var(--shell-border)' }}>
+              {(['replay', 'overview'] as const).map(m => (
+                <button
+                  key={m}
+                  onClick={() => setViewMode(m)}
+                  className="px-2.5 py-1 rounded text-[12px] font-medium capitalize transition-colors"
+                  style={viewMode === m
+                    ? { background: 'var(--shell-bg)', color: 'var(--shell-text)' }
+                    : { color: 'var(--shell-muted)' }}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+          )}
           <PlaybackControls />
         </div>
       </div>
