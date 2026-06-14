@@ -17,10 +17,12 @@ function shortLabel(label: string): string {
 export function extractTopics(
   utterances: Utterance[],
 ): { topics: Topic[]; tokens: PulseToken[] } {
+  const wordsByUtterance = utterances.map(u => contentWords(u.text));
+
   const freq = new Map<string, number>();
   const firstSeen = new Map<string, number>();
-  utterances.forEach((u, i) => {
-    contentWords(u.text).forEach(w => {
+  wordsByUtterance.forEach((words, i) => {
+    words.forEach(w => {
       freq.set(w, (freq.get(w) ?? 0) + 1);
       if (!firstSeen.has(w)) firstSeen.set(w, i);
     });
@@ -38,11 +40,10 @@ export function extractTopics(
     shortLabel: shortLabel(cap(w)),
     color: pulsePalette.topics[i % pulsePalette.topics.length],
   }));
-  const termToLabel = new Map(topTerms.map(w => [w, cap(w)]));
 
   const tokens: PulseToken[] = [];
-  utterances.forEach(u => {
-    const words = contentWords(u.text);
+  utterances.forEach((u, i) => {
+    const words = wordsByUtterance[i];
     let best: string | null = null;
     let bestCount = 0;
     for (const term of topTerms) {
@@ -52,11 +53,11 @@ export function extractTopics(
         best = term;
       }
     }
-    if (best && bestCount > 0) {
+    if (best !== null) {
       const weight = Math.min(3, Math.max(1, bestCount)) as PulseWeight;
       tokens.push({
         kind: 'pulse',
-        topic: termToLabel.get(best)!,
+        topic: cap(best),
         weight,
         startSec: u.startSec ?? 0,
         evidence: { sourceIndices: [u.index], quote: u.text },
