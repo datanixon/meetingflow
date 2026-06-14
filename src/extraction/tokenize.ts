@@ -13,3 +13,8 @@ export function contentWords(text: string): string[] {
   const matches = text.toLowerCase().match(/[a-z]+/g) ?? [];
   return matches.filter(w => w.length >= 4 && !STOPWORDS.has(w));
 }
+
+// Capitalizes the first letter of a term for display labels.
+export function cap(w: string): string {
+  return w.charAt(0).toUpperCase() + w.slice(1);
+}

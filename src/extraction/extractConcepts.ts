@@ -1,33 +1,27 @@
 import type { Concept } from '../store/types';
 import type { FractureToken } from '../sources/types';
 import type { Utterance } from '../intake/types';
-import { contentWords } from './tokenize';
+import { contentWords, cap } from './tokenize';
 
 const MAX_CONCEPTS = 6;
 const COLS = 3;
-
-function cap(w: string): string {
-  return w.charAt(0).toUpperCase() + w.slice(1);
-}
 
 export function extractConcepts(
   utterances: Utterance[],
 ): { concepts: Concept[]; tokens: FractureToken[] } {
   const speakersOf = new Map<string, Set<string>>();
-  const freq = new Map<string, number>();
   const firstSeen = new Map<string, number>();
 
   utterances.forEach((u, i) => {
     contentWords(u.text).forEach(w => {
-      freq.set(w, (freq.get(w) ?? 0) + 1);
       if (!firstSeen.has(w)) firstSeen.set(w, i);
       if (!speakersOf.has(w)) speakersOf.set(w, new Set());
       speakersOf.get(w)!.add(u.speaker);
     });
   });
 
-  const candidates = [...freq.keys()]
-    .filter(w => (speakersOf.get(w)?.size ?? 0) >= 2 && (freq.get(w) ?? 0) >= 2)
+  const candidates = [...speakersOf.keys()]
+    .filter(w => speakersOf.get(w)!.size >= 2)
     .sort((a, b) => firstSeen.get(a)! - firstSeen.get(b)!)
     .slice(0, MAX_CONCEPTS);
 
