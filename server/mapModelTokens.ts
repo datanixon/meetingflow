@@ -2,7 +2,10 @@ import type { Utterance } from '../src/intake/types';
 import type { StreamToken } from '../src/sources/types';
 
 // The shape the model returns per token (no startSec — the server fills it from
-// the cited utterance so timing can't be hallucinated).
+// the cited utterance so timing can't be hallucinated). Fracture `action` is
+// intentionally restricted to 'use' | 'fracture': the LLM extraction detects
+// concept *divergence* only; resolution actions (bridge/merge/resolve) are not
+// requested from the model and stay out of scope for this path.
 export type ModelToken =
   | { kind: 'pulse'; topic: string; weight: 1 | 2 | 3; sourceIndices: number[]; quote: string }
   | { kind: 'fracture'; concept: string; action: 'use' | 'fracture'; fragments?: string[]; sourceIndices: number[]; quote: string };

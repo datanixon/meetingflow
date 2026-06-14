@@ -46,13 +46,16 @@ quotes. Omit weak or speculative signals. Return an empty token list if nothing
 clearly qualifies.`;
 
 export class ClaudeProvider implements ExtractionProvider {
-  constructor(private apiKey: string, private model: string) {}
+  private client: Anthropic;
+
+  constructor(apiKey: string, private model: string) {
+    this.client = new Anthropic({ apiKey });
+  }
 
   async extract(chunk: Utterance[], kinds: ProviderKind[]): Promise<StreamToken[]> {
-    const client = new Anthropic({ apiKey: this.apiKey });
     const transcript = chunk.map(u => `[${u.index}] ${u.speaker}: ${u.text}`).join('\n');
 
-    const response = await client.messages.parse({
+    const response = await this.client.messages.parse({
       model: this.model,
       max_tokens: 8000,
       thinking: { type: 'adaptive' },
