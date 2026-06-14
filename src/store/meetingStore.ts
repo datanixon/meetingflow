@@ -18,6 +18,7 @@ import type {
   ConceptsState,
   SourceContext,
 } from '../sources/types';
+import type { Utterance } from '../intake/types';
 import { StreamingInfluence } from '../engine/streamingInfluence';
 import { StreamingTopics } from '../engine/streamingTopics';
 import { StreamingConcepts } from '../engine/streamingConcepts';
@@ -54,6 +55,11 @@ interface MeetingStore {
   activeTab: TabId;
   completed: boolean;
 
+  // Trust UI
+  utterances: Utterance[];
+  viewMode: 'replay' | 'overview';
+  evidenceFor: StreamToken | null;
+
   // Raw token buffers (for renderers that need history)
   riverTokens: RiverToken[];
   pulseTokens: PulseToken[];
@@ -70,6 +76,9 @@ interface MeetingStore {
   // Actions
   setMode: (mode: SourceMode) => void;
   setActiveTab: (tab: TabId) => void;
+  setViewMode: (mode: 'replay' | 'overview') => void;
+  showEvidence: (token: StreamToken) => void;
+  hideEvidence: () => void;
   setScenarios: (scenarios: Scenario[]) => void;
   loadScenario: (id: string) => void;
   loadFile: (filename: string, content: string) => Promise<void>;
@@ -120,6 +129,10 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
   activeTab: 'river',
   completed: false,
 
+  utterances: [],
+  viewMode: 'replay',
+  evidenceFor: null,
+
   riverTokens: [],
   pulseTokens: [],
   fractureTokens: [],
@@ -154,10 +167,19 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
       scenarioTitle: null,
       scenarioDescription: null,
       scenarioInsight: null,
+      utterances: [],
+      viewMode: 'replay',
+      evidenceFor: null,
     });
   },
 
   setActiveTab: (tab) => set({ activeTab: tab }),
+
+  setViewMode: (mode) => set({ viewMode: mode }),
+
+  showEvidence: (token) => set({ evidenceFor: token }),
+
+  hideEvidence: () => set({ evidenceFor: null }),
 
   setScenarios: (scenarios) => set({ scenarios }),
 
@@ -170,6 +192,9 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
     set({
       activeScenario: id,
       scenarioDescription: scenario.description,
+      utterances: [],
+      viewMode: 'replay',
+      evidenceFor: null,
     });
   },
 
@@ -180,6 +205,9 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
     set({
       activeScenario: null,
       scenarioDescription: null,
+      utterances: result.utterances,
+      viewMode: 'replay',
+      evidenceFor: null,
     });
   },
 
