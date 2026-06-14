@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { HeuristicExtractor } from './HeuristicExtractor';
 import type { ParsedTranscript } from '../intake/types';
+import type { RiverToken, FractureToken, PulseToken } from '../sources/types';
 
 const parsed: ParsedTranscript = {
   hasRealTiming: true,
@@ -15,24 +16,25 @@ describe('HeuristicExtractor', () => {
   it('produces a context whose participant ids match river token speakers', () => {
     const { context, tokens } = new HeuristicExtractor().extract(parsed);
     const ids = new Set(context.participants.map(p => p.id));
-    tokens.filter(t => t.kind === 'river').forEach(t => {
-      expect(ids.has((t as { speaker: string }).speaker)).toBe(true);
+    tokens.filter((t): t is RiverToken => t.kind === 'river').forEach(t => {
+      expect(ids.has(t.speaker)).toBe(true);
     });
   });
 
   it('produces fracture tokens whose concept matches a registered concept label', () => {
     const { context, tokens } = new HeuristicExtractor().extract(parsed);
     const labels = new Set(context.concepts.map(c => c.label));
-    const frac = tokens.filter(t => t.kind === 'fracture');
+    const frac = tokens.filter((t): t is FractureToken => t.kind === 'fracture');
     expect(frac.length).toBeGreaterThan(0);
-    frac.forEach(t => expect(labels.has((t as { concept: string }).concept)).toBe(true));
+    frac.forEach(t => expect(labels.has(t.concept)).toBe(true));
   });
 
   it('produces pulse tokens whose topic matches a registered topic label', () => {
     const { context, tokens } = new HeuristicExtractor().extract(parsed);
     const labels = new Set(context.topics.map(t => t.label));
-    const pulse = tokens.filter(t => t.kind === 'pulse');
-    pulse.forEach(t => expect(labels.has((t as { topic: string }).topic)).toBe(true));
+    const pulse = tokens.filter((t): t is PulseToken => t.kind === 'pulse');
+    expect(pulse.length).toBeGreaterThan(0);
+    pulse.forEach(t => expect(labels.has(t.topic)).toBe(true));
   });
 
   it('returns tokens ordered by startSec', () => {
