@@ -2,8 +2,9 @@ import { useMeetingStore } from '../../store/meetingStore';
 import type { SourceMode } from '../../store/types';
 
 const MODES: { value: SourceMode; label: string }[] = [
-  { value: 'live', label: 'Live Audio' },
   { value: 'scenarios', label: 'Scenarios' },
+  { value: 'file', label: 'File' },
+  { value: 'live', label: 'Live Audio' },
 ];
 
 export function Header() {
