@@ -23,6 +23,8 @@ import { StreamingTopics } from '../engine/streamingTopics';
 import { StreamingConcepts } from '../engine/streamingConcepts';
 import { AlertEngine, type AlertFiring } from '../engine/alerts';
 import { ScenarioSource } from '../sources/ScenarioSource';
+import { FileSource } from '../sources/FileSource';
+import { buildFileResult } from '../sources/buildFileResult';
 
 const influence = new StreamingInfluence();
 const topicsEngine = new StreamingTopics();
@@ -70,6 +72,7 @@ interface MeetingStore {
   setActiveTab: (tab: TabId) => void;
   setScenarios: (scenarios: Scenario[]) => void;
   loadScenario: (id: string) => void;
+  loadFile: (filename: string, content: string) => void;
   attachSource: (source: TokenSource) => void;
   play: () => void;
   pause: () => void;
@@ -170,6 +173,16 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
     });
   },
 
+  loadFile: (filename, content) => {
+    const result = buildFileResult(filename, content); // throws on empty; caller handles
+    const src = new FileSource(result);
+    get().attachSource(src);
+    set({
+      activeScenario: null,
+      scenarioDescription: null,
+    });
+  },
+
   attachSource: (source) => {
     const cur = get();
     cur.source?.stop();
@@ -210,9 +223,10 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
   },
 
   play: () => {
-    const { source, playing } = get();
+    const { source, playing, completed } = get();
     if (!source) return;
     if (playing) return;
+    if (completed) get().stop(); // replay from the start after a finished run
     const isFresh = get().elapsedSec === 0;
     if (isFresh) source.start();
     else source.resume();

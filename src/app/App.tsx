@@ -6,6 +6,7 @@ import { Sidebar } from '../components/layout/Sidebar';
 import { PlaybackControls } from '../components/shared/PlaybackControls';
 import { ScenarioSelector } from '../components/shared/ScenarioSelector';
 import { FilePicker } from '../components/shared/FilePicker';
+import { TranscriptPicker } from '../components/shared/TranscriptPicker';
 import { InsightCallout } from '../components/shared/InsightCallout';
 import { ToastStack } from '../components/shared/Toast';
 import { RiverDeltaViz } from '../components/river-delta/RiverDeltaViz';
@@ -37,6 +38,7 @@ export default function App() {
     if (!source) {
       const placeholders: Record<string, string> = {
         scenarios: 'Select a scenario to start',
+        file: 'Load a transcript (.vtt, .srt, .txt, .md) to start',
         live: 'Load an audio file to start',
       };
       return (
@@ -111,13 +113,15 @@ export default function App() {
         className="px-8 py-3 flex items-center gap-4 flex-wrap"
         style={{ borderBottom: '1px solid var(--shell-border)' }}
       >
-        {mode === 'scenarios' ? <ScenarioSelector /> : <FilePicker />}
+        {mode === 'scenarios' && <ScenarioSelector />}
+        {mode === 'file' && <TranscriptPicker />}
+        {mode === 'live' && <FilePicker />}
         <div className="ml-auto flex items-center gap-2">
           <PlaybackControls />
         </div>
       </div>
 
-      {scenarioTitle && mode === 'scenarios' && (
+      {scenarioTitle && (mode === 'scenarios' || mode === 'file') && (
         <div className="px-8 pt-3">
           <div
             className="rounded-lg px-4 py-3"

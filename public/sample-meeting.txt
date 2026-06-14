@@ -1,0 +1,10 @@
+Alice: Okay let's talk about the roadmap for next quarter.
+Bob: For me velocity is the priority, we need to ship features faster.
+Carol: I agree on the roadmap but velocity to me means sustainable pace, not burnout.
+Alice: Budget is tight, so the roadmap has to fit the budget we have.
+Bob: Actually, let's switch to the hiring plan, that drives velocity more than budget.
+Carol: Building on Bob's point, hiring affects the roadmap timeline directly.
+Alice: Right, but the budget caps how much hiring we can do this quarter.
+Bob: Velocity, velocity, velocity — that's what the board cares about.
+Carol: The board also cares about the budget and the roadmap being realistic.
+Alice: Let's align on a roadmap that balances velocity, hiring, and budget.

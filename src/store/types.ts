@@ -76,7 +76,7 @@ export interface Topic {
 }
 
 // --- Mode ---
-export type SourceMode = 'scenarios' | 'live';
+export type SourceMode = 'scenarios' | 'live' | 'file';
 
 export type TabId = 'river' | 'pulse' | 'fracture';
 
