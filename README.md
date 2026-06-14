@@ -43,6 +43,21 @@ Open http://localhost:5173/. Scenarios mode works immediately, no key required.
 
 For Live Audio mode, copy `.env.example` to `.env.local` and add a Deepgram API key as `VITE_DEEPGRAM_API_KEY`. Live audio drives River Delta only — Pulse and Fracture Map need topic and concept annotations that raw transcription can't produce, so try those in Scenarios mode.
 
+For **LLM-grade File mode** (optional), run the extraction server alongside the
+dev server and point the client at it:
+
+```sh
+# terminal 1 — extraction service (offline MockProvider with no key; Claude with one)
+npm run server
+
+# terminal 2 — app, told to use the same-origin proxy
+echo 'VITE_EXTRACT_URL=/api/extract' >> .env.local
+npm run dev
+```
+
+Without `VITE_EXTRACT_URL`, File mode extracts fully offline (heuristic Pulse/
+Fracture). See `server/README.md` for the service details.
+
 ## Architecture
 
 ```
