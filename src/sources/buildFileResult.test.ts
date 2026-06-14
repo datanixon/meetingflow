@@ -21,6 +21,18 @@ describe('buildFileResult (offline heuristic — no VITE_EXTRACT_URL)', () => {
   it('throws a clear error when the transcript has no parseable content', async () => {
     await expect(buildFileResult('empty.txt', '   \n\n')).rejects.toThrow(/no transcript/i);
   });
+
+  it('applies a normalization plan offline (merge + exclude) before extraction', async () => {
+    const result = await buildFileResult(
+      'm.txt',
+      'John: velocity is the roadmap\nBot: recording started\nJohn Smith: velocity is quality',
+      { canonicalOf: { John: 'John Smith', 'John Smith': 'John Smith' }, excluded: ['Bot'] },
+    );
+    const ids = result.context.participants.map(p => p.id);
+    expect(ids).toEqual(['John Smith']);          // John merged in, Bot excluded
+    expect(result.utterances.map(u => u.speaker)).toEqual(['John Smith', 'John Smith']);
+    expect(result.utterances.map(u => u.index)).toEqual([0, 1]);
+  });
 });
 
 describe('buildFileResult (remote — VITE_EXTRACT_URL set)', () => {

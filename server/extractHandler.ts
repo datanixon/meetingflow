@@ -1,9 +1,11 @@
-import { parseTranscript } from '../src/intake';
+import { parseTranscript, normalizeUtterances } from '../src/intake';
 import { extractWithProvider, type ExtractionProvider, type ExtractionResult } from '../src/extraction';
+import type { NormalizationPlan } from '../src/intake/types';
 
 export interface ExtractRequest {
   filename?: string;
   content?: string;
+  normalization?: NormalizationPlan;
 }
 
 export type ExtractResponse =
@@ -21,8 +23,11 @@ export async function handleExtract(
   if (!req?.content?.trim()) return { ok: false, error: NO_CONTENT };
 
   const parsed = parseTranscript(req.filename ?? 'transcript.txt', req.content);
-  if (parsed.utterances.length === 0) return { ok: false, error: NO_CONTENT };
+  const utterances = req.normalization
+    ? normalizeUtterances(parsed.utterances, req.normalization)
+    : parsed.utterances;
+  if (utterances.length === 0) return { ok: false, error: NO_CONTENT };
 
-  const result = await extractWithProvider(parsed, provider);
+  const result = await extractWithProvider({ ...parsed, utterances }, provider);
   return { ok: true, result };
 }
