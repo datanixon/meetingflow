@@ -54,8 +54,17 @@ describe('extractRemote', () => {
     await expect(extractRemote('a.txt', 'x', '/api/extract')).rejects.toThrow('No transcript content.');
   });
 
-  it('throws on a non-JSON / 500 response with no error field', async () => {
+  it('throws the generic error on a not-ok envelope with no error field', async () => {
     mockFetch(() => ({ status: 500, body: { ok: false } }));
+    await expect(extractRemote('a.txt', 'x', '/api/extract')).rejects.toThrow(/extraction/i);
+  });
+
+  it('throws the generic error when the response body is not valid JSON', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => { throw new Error('bad json'); },
+    }) as Response));
     await expect(extractRemote('a.txt', 'x', '/api/extract')).rejects.toThrow(/extraction/i);
   });
 });
