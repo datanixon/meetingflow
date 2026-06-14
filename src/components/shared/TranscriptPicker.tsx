@@ -3,7 +3,7 @@ import { useMeetingStore } from '../../store/meetingStore';
 
 export function TranscriptPicker() {
   const inputRef = useRef<HTMLInputElement>(null);
-  const loadFile = useMeetingStore(s => s.loadFile);
+  const parseFile = useMeetingStore(s => s.parseFile);
   const [filename, setFilename] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -20,7 +20,7 @@ export function TranscriptPicker() {
     setBusy(true);
     try {
       const text = await file.text();
-      await loadFile(file.name, text);
+      await parseFile(file.name, text);
       setFilename(file.name);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not read this file.');

@@ -11,6 +11,7 @@ import { InsightCallout } from '../components/shared/InsightCallout';
 import { ToastStack } from '../components/shared/Toast';
 import { EvidenceDrawer } from '../components/shared/EvidenceDrawer';
 import { OverviewView } from '../components/overview/OverviewView';
+import { SpeakerReview } from '../components/shared/SpeakerReview';
 import { RiverDeltaViz } from '../components/river-delta/RiverDeltaViz';
 import { RiverDeltaSidebar } from '../components/river-delta/RiverDeltaSidebar';
 import { PulseViz } from '../components/pulse/PulseViz';
@@ -30,6 +31,7 @@ export default function App() {
   const completed = useMeetingStore(s => s.completed);
   const viewMode = useMeetingStore(s => s.viewMode);
   const setViewMode = useMeetingStore(s => s.setViewMode);
+  const reviewing = useMeetingStore(s => s.reviewing);
   const setScenarios = useMeetingStore(s => s.setScenarios);
 
   useEffect(() => {
@@ -39,6 +41,10 @@ export default function App() {
   const tabSupported = !source || source.supportedKinds().includes(activeTab);
 
   const renderViz = () => {
+    if (reviewing) {
+      return <SpeakerReview />;
+    }
+
     if (!source) {
       const placeholders: Record<string, string> = {
         scenarios: 'Select a scenario to start',
