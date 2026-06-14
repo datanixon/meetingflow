@@ -9,6 +9,7 @@ import { FilePicker } from '../components/shared/FilePicker';
 import { TranscriptPicker } from '../components/shared/TranscriptPicker';
 import { InsightCallout } from '../components/shared/InsightCallout';
 import { ToastStack } from '../components/shared/Toast';
+import { EvidenceDrawer } from '../components/shared/EvidenceDrawer';
 import { RiverDeltaViz } from '../components/river-delta/RiverDeltaViz';
 import { RiverDeltaSidebar } from '../components/river-delta/RiverDeltaSidebar';
 import { PulseViz } from '../components/pulse/PulseViz';
@@ -162,6 +163,7 @@ export default function App() {
         </Sidebar>
       </div>
 
+      <EvidenceDrawer />
       <ToastStack />
     </div>
   );
