@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import type { Utterance } from './types';
 import { synthesizeTiming } from './synthesizeTiming';
 
 describe('synthesizeTiming', () => {
@@ -14,7 +15,7 @@ describe('synthesizeTiming', () => {
   });
 
   it('does not mutate the input array', () => {
-    const input = [{ index: 0, speaker: 'A', text: 'hi there' }];
+    const input: Utterance[] = [{ index: 0, speaker: 'A', text: 'hi there' }];
     synthesizeTiming(input);
     expect(input[0].startSec).toBeUndefined();
   });
