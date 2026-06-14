@@ -5,4 +5,5 @@ export { parseCues } from './parseCues';
 export { synthesizeTiming } from './synthesizeTiming';
 export { parseTimestamp } from './parseTimestamp';
 export { suggestAliases } from './suggestAliases';
+export { normalizeUtterances } from './normalizeUtterances';
 export type { SpeakerGroup, NormalizationPlan } from './types';
