@@ -23,6 +23,8 @@ import { StreamingTopics } from '../engine/streamingTopics';
 import { StreamingConcepts } from '../engine/streamingConcepts';
 import { AlertEngine, type AlertFiring } from '../engine/alerts';
 import { ScenarioSource } from '../sources/ScenarioSource';
+import { FileSource } from '../sources/FileSource';
+import { buildFileResult } from '../sources/buildFileResult';
 
 const influence = new StreamingInfluence();
 const topicsEngine = new StreamingTopics();
@@ -70,6 +72,7 @@ interface MeetingStore {
   setActiveTab: (tab: TabId) => void;
   setScenarios: (scenarios: Scenario[]) => void;
   loadScenario: (id: string) => void;
+  loadFile: (filename: string, content: string) => void;
   attachSource: (source: TokenSource) => void;
   play: () => void;
   pause: () => void;
@@ -167,6 +170,16 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
     set({
       activeScenario: id,
       scenarioDescription: scenario.description,
+    });
+  },
+
+  loadFile: (filename, content) => {
+    const result = buildFileResult(filename, content); // throws on empty; caller handles
+    const src = new FileSource(result);
+    get().attachSource(src);
+    set({
+      activeScenario: null,
+      scenarioDescription: result.context.scenarioInsight ?? null,
     });
   },
 
