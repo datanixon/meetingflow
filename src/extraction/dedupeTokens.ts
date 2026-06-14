@@ -5,7 +5,8 @@ import type { StreamToken } from '../sources/types';
 function keyOf(t: StreamToken): string {
   if (t.kind === 'pulse') return `pulse|${t.topic}|${t.startSec}`;
   if (t.kind === 'fracture') {
-    return `fracture|${t.concept}|${t.action}|${t.evidence?.sourceIndices.join(',') ?? ''}`;
+    const idx = [...(t.evidence?.sourceIndices ?? [])].sort((a, b) => a - b).join(',');
+    return `fracture|${t.concept}|${t.action}|${idx}`;
   }
   return `river|${t.speaker}|${t.startSec}`;
 }

@@ -23,6 +23,12 @@ describe('dedupeTokens', () => {
     expect(dedupeTokens([a, b])).toHaveLength(1);
   });
 
+  it('collapses fracture tokens whose sourceIndices differ only by order', () => {
+    const a: StreamToken = { kind: 'fracture', concept: 'Velocity', action: 'fracture', startSec: 4, evidence: ev([0, 1]) };
+    const b: StreamToken = { kind: 'fracture', concept: 'Velocity', action: 'fracture', startSec: 4, evidence: { sourceIndices: [1, 0], quote: 'q' } };
+    expect(dedupeTokens([a, b])).toHaveLength(1);
+  });
+
   it('sorts the survivors by startSec', () => {
     const a: StreamToken = { kind: 'pulse', topic: 'B', weight: 1, startSec: 9, evidence: ev([1]) };
     const b: StreamToken = { kind: 'pulse', topic: 'A', weight: 1, startSec: 2, evidence: ev([0]) };
