@@ -179,7 +179,7 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
     get().attachSource(src);
     set({
       activeScenario: null,
-      scenarioDescription: result.context.scenarioInsight ?? null,
+      scenarioDescription: null,
     });
   },
 
@@ -223,9 +223,10 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
   },
 
   play: () => {
-    const { source, playing } = get();
+    const { source, playing, completed } = get();
     if (!source) return;
     if (playing) return;
+    if (completed) get().stop(); // replay from the start after a finished run
     const isFresh = get().elapsedSec === 0;
     if (isFresh) source.start();
     else source.resume();

@@ -11,12 +11,16 @@ export function TranscriptPicker() {
     setError(null);
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setError('File too large (max 5 MB). Use a transcript excerpt.');
+      if (inputRef.current) inputRef.current.value = '';
+      return;
+    }
     try {
       const text = await file.text();
       loadFile(file.name, text);
       setFilename(file.name);
     } catch (err) {
-      setFilename(null);
       setError(err instanceof Error ? err.message : 'Could not read this file.');
     } finally {
       // allow re-picking the same file
