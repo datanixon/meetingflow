@@ -42,4 +42,13 @@ describe('mapModelTokens', () => {
     ];
     expect(mapModelTokens(items, chunk)).toEqual([]);
   });
+
+  it('falls back to startSec 0 for an untimed cited utterance (plain-text transcript)', () => {
+    const untimed: Utterance[] = [{ index: 0, speaker: 'Alice', text: 'velocity matters' }];
+    const items: ModelToken[] = [
+      { kind: 'pulse', topic: 'Velocity', weight: 1, sourceIndices: [0], quote: 'velocity matters' },
+    ];
+    const out = mapModelTokens(items, untimed);
+    expect(out[0].startSec).toBe(0);
+  });
 });
