@@ -283,6 +283,8 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
       topicState: topicsEngine.snapshot(),
       conceptsState: conceptsEngine.snapshot(),
       toasts: [],
+      viewMode: 'replay',
+      evidenceFor: null,
     });
   },
 

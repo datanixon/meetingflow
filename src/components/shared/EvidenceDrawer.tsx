@@ -24,7 +24,7 @@ export function EvidenceDrawer() {
 
   const sourceIndices = evidenceFor?.evidence?.sourceIndices ?? [];
   const rows = citedLineRows(utterances, sourceIndices);
-  let firstCitedSeen = false;
+  const firstCitedIdx = rows.findIndex(r => r.cited);
 
   return (
     <AnimatePresence>
@@ -71,13 +71,11 @@ export function EvidenceDrawer() {
                   No source transcript available for this flag.
                 </p>
               )}
-              {rows.map(({ utterance, cited }) => {
-                const isFirstCited = cited && !firstCitedSeen;
-                if (isFirstCited) firstCitedSeen = true;
+              {rows.map(({ utterance, cited }, idx) => {
                 return (
                   <div
                     key={utterance.index}
-                    ref={isFirstCited ? firstCitedRef : undefined}
+                    ref={idx === firstCitedIdx ? firstCitedRef : undefined}
                     className="py-1.5 px-2 rounded text-[12px] leading-relaxed"
                     style={{
                       background: cited ? 'var(--shell-surface)' : 'transparent',

@@ -57,6 +57,11 @@ export default function App() {
       );
     }
 
+    // Overview is cross-lens (tab-agnostic), so it wins over the per-tab support guard.
+    if (viewMode === 'overview') {
+      return <OverviewView />;
+    }
+
     if (!tabSupported) {
       return (
         <div
@@ -68,10 +73,6 @@ export default function App() {
           </p>
         </div>
       );
-    }
-
-    if (viewMode === 'overview') {
-      return <OverviewView />;
     }
 
     switch (activeTab) {

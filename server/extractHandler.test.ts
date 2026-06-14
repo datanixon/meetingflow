@@ -12,6 +12,7 @@ describe('handleExtract', () => {
     if (res.ok) {
       expect(res.result.context.participants.map(p => p.id)).toEqual(['Alice', 'Bob']);
       expect(res.result.tokens.length).toBeGreaterThan(0);
+      expect(res.result.utterances.map(u => u.speaker)).toEqual(['Alice', 'Bob']);
     }
   });
 
