@@ -83,4 +83,21 @@ describe('extractRemote', () => {
     }) as unknown as Response));
     await expect(extractRemote('a.txt', 'x', '/api/extract')).rejects.toThrow(/extraction/i);
   });
+
+  it('includes the normalization plan in the POST body when given', async () => {
+    mockFetch(() => ({ body: { ok: true, result: makeResult(false) } }));
+    const plan = { canonicalOf: { John: 'John Smith' }, excluded: ['Bot'] };
+    await extractRemote('a.txt', 'x', '/api/extract', plan);
+    expect(fetch).toHaveBeenCalledWith('/api/extract', expect.objectContaining({
+      body: JSON.stringify({ filename: 'a.txt', content: 'x', normalization: plan }),
+    }));
+  });
+
+  it('omits normalization from the body when no plan is given', async () => {
+    mockFetch(() => ({ body: { ok: true, result: makeResult(false) } }));
+    await extractRemote('a.txt', 'x', '/api/extract');
+    expect(fetch).toHaveBeenCalledWith('/api/extract', expect.objectContaining({
+      body: JSON.stringify({ filename: 'a.txt', content: 'x' }),
+    }));
+  });
 });

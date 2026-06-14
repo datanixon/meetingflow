@@ -1,4 +1,5 @@
 import type { ExtractionResult } from '../extraction/types';
+import type { NormalizationPlan } from '../intake/types';
 
 // Shape of the /api/extract response envelope (mirrors server/extractHandler.ts).
 interface ExtractResponse {
@@ -17,11 +18,12 @@ export async function extractRemote(
   filename: string,
   content: string,
   url: string,
+  plan?: NormalizationPlan,
 ): Promise<ExtractionResult> {
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ filename, content }),
+    body: JSON.stringify(plan ? { filename, content, normalization: plan } : { filename, content }),
   });
 
   const data = (await res.json().catch(() => ({ ok: false }))) as ExtractResponse;
