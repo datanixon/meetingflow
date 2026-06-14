@@ -1,0 +1,38 @@
+import type { ExtractionResult } from '../extraction/types';
+
+// Shape of the /api/extract response envelope (mirrors server/extractHandler.ts).
+interface ExtractResponse {
+  ok: boolean;
+  result?: ExtractionResult;
+  error?: string;
+}
+
+const GENERIC_ERROR = 'Extraction service failed — check that the server is running.';
+
+// Sends a transcript to the Plan-5 extraction endpoint and unwraps the result.
+// Stamps the filename as the title and a degraded-aware insight so the UI can
+// say whether Pulse/Fracture came from the LLM or the offline heuristic. Throws
+// (for the caller's try/catch) on a transport failure or a not-ok envelope.
+export async function extractRemote(
+  filename: string,
+  content: string,
+  url: string,
+): Promise<ExtractionResult> {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ filename, content }),
+  });
+
+  const data = (await res.json().catch(() => ({ ok: false }))) as ExtractResponse;
+  if (!res.ok || !data.ok || !data.result) {
+    throw new Error(data.error ?? GENERIC_ERROR);
+  }
+
+  const result = data.result;
+  result.context.scenarioTitle = filename;
+  result.context.scenarioInsight = result.tokens.some(t => t.degraded)
+    ? 'Server extraction — heuristic Pulse/Fracture (no LLM key configured).'
+    : 'Server extraction — LLM-grade Pulse/Fracture.';
+  return result;
+}

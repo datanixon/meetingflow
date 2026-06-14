@@ -1,0 +1,61 @@
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { extractRemote } from './extractRemote';
+import type { ExtractionResult } from '../extraction/types';
+
+function makeResult(degraded: boolean): ExtractionResult {
+  return {
+    context: {
+      participants: [{ id: 'Alice', name: 'Alice', color: '#c0392b' }],
+      topics: [],
+      concepts: [],
+      sessionDurationSec: 10,
+    },
+    tokens: [{ kind: 'pulse', topic: 'Roadmap', weight: 2, startSec: 0, ...(degraded ? { degraded: true } : {}) }],
+  };
+}
+
+function mockFetch(impl: () => { status?: number; body: unknown }) {
+  vi.stubGlobal('fetch', vi.fn(async () => {
+    const { status = 200, body } = impl();
+    return { ok: status >= 200 && status < 300, status, json: async () => body } as Response;
+  }));
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('extractRemote', () => {
+  it('POSTs filename+content to the url and returns the unwrapped result', async () => {
+    mockFetch(() => ({ body: { ok: true, result: makeResult(false) } }));
+    const out = await extractRemote('standup.txt', 'Alice: hi', '/api/extract');
+
+    expect(fetch).toHaveBeenCalledWith('/api/extract', expect.objectContaining({
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ filename: 'standup.txt', content: 'Alice: hi' }),
+    }));
+    expect(out.context.scenarioTitle).toBe('standup.txt');
+    expect(out.context.participants.map(p => p.id)).toEqual(['Alice']);
+  });
+
+  it('labels the insight LLM-grade when no token is degraded', async () => {
+    mockFetch(() => ({ body: { ok: true, result: makeResult(false) } }));
+    const out = await extractRemote('a.txt', 'x', '/api/extract');
+    expect(out.context.scenarioInsight).toMatch(/llm/i);
+  });
+
+  it('labels the insight heuristic when any token is degraded', async () => {
+    mockFetch(() => ({ body: { ok: true, result: makeResult(true) } }));
+    const out = await extractRemote('a.txt', 'x', '/api/extract');
+    expect(out.context.scenarioInsight).toMatch(/heuristic/i);
+  });
+
+  it('throws the server error message when the envelope is not ok', async () => {
+    mockFetch(() => ({ status: 400, body: { ok: false, error: 'No transcript content.' } }));
+    await expect(extractRemote('a.txt', 'x', '/api/extract')).rejects.toThrow('No transcript content.');
+  });
+
+  it('throws on a non-JSON / 500 response with no error field', async () => {
+    mockFetch(() => ({ status: 500, body: { ok: false } }));
+    await expect(extractRemote('a.txt', 'x', '/api/extract')).rejects.toThrow(/extraction/i);
+  });
+});
