@@ -18,7 +18,8 @@ import type {
   ConceptsState,
   SourceContext,
 } from '../sources/types';
-import type { Utterance } from '../intake/types';
+import type { Utterance, SpeakerGroup, NormalizationPlan } from '../intake/types';
+import { parseTranscript, suggestAliases } from '../intake';
 import { StreamingInfluence } from '../engine/streamingInfluence';
 import { StreamingTopics } from '../engine/streamingTopics';
 import { StreamingConcepts } from '../engine/streamingConcepts';
@@ -60,6 +61,12 @@ interface MeetingStore {
   viewMode: 'replay' | 'overview';
   evidenceFor: StreamToken | null;
 
+  // Speaker review
+  reviewing: boolean;
+  pendingFilename: string | null;
+  pendingContent: string | null;
+  speakerGroups: SpeakerGroup[];
+
   // Raw token buffers (for renderers that need history)
   riverTokens: RiverToken[];
   pulseTokens: PulseToken[];
@@ -81,7 +88,9 @@ interface MeetingStore {
   hideEvidence: () => void;
   setScenarios: (scenarios: Scenario[]) => void;
   loadScenario: (id: string) => void;
-  loadFile: (filename: string, content: string) => Promise<void>;
+  parseFile: (filename: string, content: string) => Promise<void>;
+  confirmExtraction: (plan?: NormalizationPlan) => Promise<void>;
+  cancelReview: () => void;
   attachSource: (source: TokenSource) => void;
   play: () => void;
   pause: () => void;
@@ -133,6 +142,11 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
   viewMode: 'replay',
   evidenceFor: null,
 
+  reviewing: false,
+  pendingFilename: null,
+  pendingContent: null,
+  speakerGroups: [],
+
   riverTokens: [],
   pulseTokens: [],
   fractureTokens: [],
@@ -170,6 +184,10 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
       utterances: [],
       viewMode: 'replay',
       evidenceFor: null,
+      reviewing: false,
+      pendingFilename: null,
+      pendingContent: null,
+      speakerGroups: [],
     });
   },
 
@@ -198,8 +216,28 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
     });
   },
 
-  loadFile: async (filename, content) => {
-    const result = await buildFileResult(filename, content); // throws on empty; caller handles
+  parseFile: async (filename, content) => {
+    if (!content?.trim()) {
+      throw new Error('No transcript content found — the file may be empty or contain no recognisable speaker lines.');
+    }
+    const parsed = parseTranscript(filename, content);
+    if (parsed.utterances.length === 0) {
+      throw new Error('No transcript content found — the file may be empty or contain no recognisable speaker lines.');
+    }
+    set({ pendingFilename: filename, pendingContent: content });
+
+    if (parsed.speakers.length < 2) {
+      await get().confirmExtraction(); // nothing to review — extract straight away
+      return;
+    }
+    set({ reviewing: true, speakerGroups: suggestAliases(parsed.speakers) });
+  },
+
+  confirmExtraction: async (plan) => {
+    const { pendingFilename, pendingContent } = get();
+    if (pendingFilename === null || pendingContent === null) return;
+
+    const result = await buildFileResult(pendingFilename, pendingContent, plan); // throws on failure; caller handles
     const src = new FileSource(result);
     get().attachSource(src);
     set({
@@ -208,8 +246,19 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
       utterances: result.utterances,
       viewMode: 'replay',
       evidenceFor: null,
+      reviewing: false,
+      pendingFilename: null,
+      pendingContent: null,
+      speakerGroups: [],
     });
   },
+
+  cancelReview: () => set({
+    reviewing: false,
+    pendingFilename: null,
+    pendingContent: null,
+    speakerGroups: [],
+  }),
 
   attachSource: (source) => {
     const cur = get();
