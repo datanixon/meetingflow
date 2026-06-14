@@ -19,17 +19,16 @@ export class MockProvider implements ExtractionProvider {
       if (words.length === 0) continue;
       const concept = cap(words[0]);
       const startSec = u.startSec ?? 0;
-      const evidence = { sourceIndices: [u.index], quote: u.text };
 
       if (kinds.includes('pulse')) {
-        tokens.push({ kind: 'pulse', topic: concept, weight: 1, startSec, evidence });
+        tokens.push({ kind: 'pulse', topic: concept, weight: 1, startSec, evidence: { sourceIndices: [u.index], quote: u.text } });
       }
 
       if (kinds.includes('fracture')) {
         const prev = firstByConcept.get(concept);
         if (prev === undefined) {
           firstByConcept.set(concept, { speaker: u.speaker, index: u.index });
-          tokens.push({ kind: 'fracture', concept, action: 'use', speaker: u.speaker, startSec, evidence });
+          tokens.push({ kind: 'fracture', concept, action: 'use', speaker: u.speaker, startSec, evidence: { sourceIndices: [u.index], quote: u.text } });
         } else if (prev.speaker !== u.speaker) {
           tokens.push({
             kind: 'fracture',
