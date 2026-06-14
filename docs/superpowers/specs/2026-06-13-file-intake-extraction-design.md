@@ -34,6 +34,7 @@ annotations. So the missing, valuable piece is not the intake format — it is a
 | Playback model | Both: replay (default) + static overview |
 | Trust model | Evidence-linked — every flag cites source utterance(s) + quote |
 | Runtime | Thin server-side extraction endpoint (one serverless function) |
+| Default dev experience | No-LLM offline fallback — clone-and-go, no backend/key |
 
 ## Architecture
 
@@ -53,6 +54,10 @@ endpoints. Extraction therefore runs server-side via a thin endpoint
 (`POST transcript → tokens`). Repo gains a small backend — targeted as one
 serverless function so hosting stays cheap. Pure-client BYOK was explicitly
 rejected: it exposes keys in the browser and weakens the compliance story.
+
+The backend is **optional**: without it the app falls back to offline heuristic
+extraction (see below), so `npm run dev` works with zero config. The serverless
+function is only needed to enable LLM-grade Pulse/Fracture.
 
 ### Unit boundaries (each independently testable)
 
@@ -123,15 +128,35 @@ interface ExtractionProvider {
 }
 ```
 
-Implementations: Claude (default), Azure OpenAI, Bedrock, local HTTP. Selected by
-server env config. Backend validates + merges chunks, dedupes concepts across
-windows, returns the assembled token timeline.
+Implementations: `HeuristicProvider` (default, offline), Claude, Azure OpenAI,
+Bedrock, local HTTP. LLM implementations selected by server env config. Backend
+validates + merges chunks, dedupes concepts across windows, returns the assembled
+token timeline.
+
+### No-LLM offline fallback (default)
+
+The app runs fully offline with **no backend and no key** — preserves
+clone-and-go (`npm run dev`). When no LLM provider is configured, extraction uses
+`HeuristicProvider`:
+
+- **River**: full quality — already heuristic, no change.
+- **Pulse**: topic spans + weight via keyword / term-frequency clustering over
+  utterances. Crude but functional.
+- **Fracture**: weak by nature — same noun used by different speakers in
+  divergent contexts via co-occurrence signals. Acknowledged low quality.
+
+Heuristic Pulse/Fracture tokens are tagged `degraded: true` and rendered with a
+visible "heuristic — no LLM" badge, so users know the flags are approximate.
+The LLM backend is a quality upgrade layered on top, not a hard dependency.
+Heuristic providers still emit evidence (`sourceIndices` + `quote`) from the
+utterances that triggered them, so the trust model holds in both modes.
 
 ### Token schema additions (additive — scenarios still work)
 
 ```ts
 evidence?: { sourceIndices: number[]; quote: string };
 confidence?: number;   // model-reported, used to dim weak flags
+degraded?: boolean;    // true when produced by HeuristicProvider (no LLM)
 ```
 
 ## Replay & static overview
@@ -167,7 +192,9 @@ Toggle: Replay (default) ↔ Overview. Overview = "run to end, show summary."
   Progress bar, never a frozen UI.
 - **Errors surfaced, not swallowed**: unparseable file, provider failure,
   empty/no-speaker transcript each get a distinct message + recovery (re-pick,
-  retry, or fall back to River-only if LLM unavailable).
+  retry, or fall back to heuristic extraction if LLM unavailable).
+- **Degraded badge**: when running on `HeuristicProvider`, Pulse/Fracture show a
+  "heuristic — no LLM" badge so approximate flags aren't mistaken for LLM-grade.
 - **Evidence affordance**: clicking any flag opens a transcript drawer scrolled
   to the cited utterance(s), quote highlighted.
 - **Speaker review**: after parse, show detected speakers + alias merges; let
@@ -182,6 +209,9 @@ Toggle: Replay (default) ↔ Overview. Overview = "run to end, show summary."
 - **Extraction/provider**: mock `ExtractionProvider`; assert chunking, overlap
   dedupe, evidence-validation drops uncited tokens, schema conformance. No live
   LLM in tests.
+- **HeuristicProvider**: deterministic — unit-test offline Pulse/Fracture output
+  + `degraded` tagging on fixed transcripts. Doubles as the default CI path
+  (no network).
 - **FileSource**: same suite shape as ScenarioSource — ordering, emit timing, context.
 - **Overview**: final-state snapshots from canned token timelines.
 - **Manual**: one curated real transcript per scenario (dominance / fixation /
