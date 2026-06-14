@@ -1,6 +1,13 @@
 export type { ExtractionResult, TranscriptExtractor } from './types';
+export type { ExtractionProvider, ProviderKind } from './provider';
 export { HeuristicExtractor } from './HeuristicExtractor';
+export { extractWithProvider } from './extractWithProvider';
+export { MockProvider } from './MockProvider';
+export { chunkUtterances } from './chunkUtterances';
+export { validateTokens } from './validateTokens';
+export { dedupeTokens } from './dedupeTokens';
+export { topicsFromTokens, conceptsFromTokens } from './contextFromTokens';
 export { extractRiver } from './extractRiver';
 export { extractTopics } from './extractTopics';
 export { extractConcepts } from './extractConcepts';
-export { contentWords } from './tokenize';
+export { contentWords, cap, shortLabel } from './tokenize';
