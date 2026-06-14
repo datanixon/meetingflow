@@ -1,4 +1,4 @@
-import type { Participant, Topic, Concept, TabId } from '../store/types';
+import type { Participant, Topic, Concept, TabId, PulseWeight } from '../store/types';
 
 // --- Tokens emitted on the three streams ---
 
@@ -24,7 +24,7 @@ export interface RiverToken {
 export interface PulseToken {
   kind: 'pulse';
   topic: string;
-  weight: 1 | 2 | 3;
+  weight: PulseWeight;
   marker?: string;
   startSec: number;
   evidence?: TokenEvidence;
