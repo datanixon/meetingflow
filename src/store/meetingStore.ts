@@ -72,7 +72,7 @@ interface MeetingStore {
   setActiveTab: (tab: TabId) => void;
   setScenarios: (scenarios: Scenario[]) => void;
   loadScenario: (id: string) => void;
-  loadFile: (filename: string, content: string) => void;
+  loadFile: (filename: string, content: string) => Promise<void>;
   attachSource: (source: TokenSource) => void;
   play: () => void;
   pause: () => void;
@@ -173,8 +173,8 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
     });
   },
 
-  loadFile: (filename, content) => {
-    const result = buildFileResult(filename, content); // throws on empty; caller handles
+  loadFile: async (filename, content) => {
+    const result = await buildFileResult(filename, content); // throws on empty; caller handles
     const src = new FileSource(result);
     get().attachSource(src);
     set({

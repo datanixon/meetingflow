@@ -18,7 +18,7 @@ export function TranscriptPicker() {
     }
     try {
       const text = await file.text();
-      loadFile(file.name, text);
+      await loadFile(file.name, text);
       setFilename(file.name);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not read this file.');
