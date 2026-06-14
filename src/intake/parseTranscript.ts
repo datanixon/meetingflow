@@ -22,7 +22,7 @@ export function parseTranscript(filename: string, content: string): ParsedTransc
   let utterances: Utterance[] =
     format === 'text' ? parseText(content) : parseCues(content);
 
-  const hasRealTiming = utterances.some(u => u.startSec !== undefined);
+  const hasRealTiming = format !== 'text';
   if (!hasRealTiming) utterances = synthesizeTiming(utterances);
 
   const speakers: string[] = [];
