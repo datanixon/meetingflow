@@ -54,6 +54,11 @@ describe('extractRemote', () => {
     await expect(extractRemote('a.txt', 'x', '/api/extract')).rejects.toThrow('No transcript content.');
   });
 
+  it('throws the generic error when result is present but has no context', async () => {
+    mockFetch(() => ({ body: { ok: true, result: { tokens: [], context: null } } }));
+    await expect(extractRemote('a.txt', 'x', '/api/extract')).rejects.toThrow(/extraction/i);
+  });
+
   it('throws the generic error on a not-ok envelope with no error field', async () => {
     mockFetch(() => ({ status: 500, body: { ok: false } }));
     await expect(extractRemote('a.txt', 'x', '/api/extract')).rejects.toThrow(/extraction/i);

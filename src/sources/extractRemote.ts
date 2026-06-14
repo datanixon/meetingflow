@@ -25,7 +25,10 @@ export async function extractRemote(
   });
 
   const data = (await res.json().catch(() => ({ ok: false }))) as ExtractResponse;
-  if (!res.ok || !data.ok || !data.result) {
+  // Validate the shape at the network trust boundary: a malformed envelope (no
+  // result, or a result missing its context) becomes a clean error instead of a
+  // later TypeError when we stamp the context.
+  if (!res.ok || !data.ok || !data.result?.context) {
     throw new Error(data.error ?? GENERIC_ERROR);
   }
 
