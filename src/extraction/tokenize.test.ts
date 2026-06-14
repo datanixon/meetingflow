@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { contentWords } from './tokenize';
+import { contentWords, shortLabel } from './tokenize';
 
 describe('contentWords', () => {
   it('lowercases and keeps words of length >= 4', () => {
@@ -16,5 +16,16 @@ describe('contentWords', () => {
 
   it('returns empty array for empty input', () => {
     expect(contentWords('')).toEqual([]);
+  });
+});
+
+describe('shortLabel', () => {
+  it('returns the label unchanged when 12 chars or fewer', () => {
+    expect(shortLabel('Roadmap')).toBe('Roadmap');
+    expect(shortLabel('TwelveChars0')).toBe('TwelveChars0'); // exactly 12
+  });
+
+  it('truncates to 10 chars + ".." past 12 chars', () => {
+    expect(shortLabel('Infrastructure')).toBe('Infrastruc..');
   });
 });

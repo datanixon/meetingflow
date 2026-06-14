@@ -18,3 +18,8 @@ export function contentWords(text: string): string[] {
 export function cap(w: string): string {
   return w.charAt(0).toUpperCase() + w.slice(1);
 }
+
+// Truncates a display label to fit compact UI (legends, chips).
+export function shortLabel(label: string): string {
+  return label.length > 12 ? label.slice(0, 10) + '..' : label;
+}

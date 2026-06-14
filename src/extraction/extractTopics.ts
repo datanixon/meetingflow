@@ -2,13 +2,9 @@ import type { Topic, PulseWeight } from '../store/types';
 import type { PulseToken } from '../sources/types';
 import type { Utterance } from '../intake/types';
 import { pulsePalette } from '../viz/palettes';
-import { contentWords, cap } from './tokenize';
+import { contentWords, cap, shortLabel } from './tokenize';
 
 const MAX_TOPICS = 5;
-
-function shortLabel(label: string): string {
-  return label.length > 12 ? label.slice(0, 10) + '..' : label;
-}
 
 export function extractTopics(
   utterances: Utterance[],
