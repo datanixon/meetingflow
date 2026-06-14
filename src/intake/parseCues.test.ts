@@ -34,6 +34,13 @@ describe('parseCues', () => {
     ]);
   });
 
+  it('joins a multi-line cue body with a space', () => {
+    const src = `00:00:01.000 --> 00:00:04.000\nAlice: Hello\ncontinued here`;
+    const out = parseCues(src);
+    expect(out[0].speaker).toBe('Alice');
+    expect(out[0].text).toBe('Hello continued here');
+  });
+
   it('strips residual markup and defaults unknown speakers', () => {
     const out = parseCues('00:00:00.000 --> 00:00:02.000\n<i>just words</i>');
     expect(out).toEqual([
