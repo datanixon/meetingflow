@@ -1,0 +1,6 @@
+Alice: Let's start with the roadmap for next quarter.
+Bot: Recording started.
+Alice Chen: I think velocity should mean sustainable pace.
+Bob: For me velocity is shipping features faster.
+Alice: But the budget caps how much we can do.
+Bob: Right, and hiring drives velocity more than budget.
