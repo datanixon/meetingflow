@@ -1,14 +1,178 @@
 @import "tailwindcss";
 
-:root {
-  --shell-bg: #faf7f2;
-  --shell-surface: #f0ebe1;
-  --shell-border: #e0d7c7;
-  --shell-text: #2c2416;
-  --shell-muted: #8a7968;
-  --shell-accent: #c0392b;
+/* ============================================================
+   Self-hosted fonts — Newsreader (serif) + DM Sans (sans).
+   Two weights only: 400 + 500. No bold.
+   ============================================================ */
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/Newsreader-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/Newsreader-Medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/DMSans-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/DMSans-Medium.woff2') format('woff2');
+}
 
-  --font-display: 'Fraunces', serif;
+/* ============================================================
+   Foundations — theme-invariant. These never change per theme.
+   ============================================================ */
+:root {
+  /* Raw Truth Layer palette foundations */
+  --tl-deep-forest: #1B3A2F;
+  --tl-hunter: #2D5040;
+  --tl-mid-forest: #3F6E50;
+  --tl-cream: #F5EFE5;
+  --tl-bone: #E0D6C0;
+  --tl-page-bg: #EFE7D6;
+  --tl-warm-gold: #B8935A;
+
+  /* Type */
+  --font-display: 'Newsreader', serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+/* ============================================================
+   Theme blocks — re-point semantic roles + status/grade/band.
+   Default (:root) === tl-light, identical to the brand's today.
+   ============================================================ */
+
+/* ---------- tl-light (default) ---------- */
+:root,
+[data-theme="tl-light"] {
+  --bg:#EFE7D6;  --surface:#F5EFE5;  --surface-2:#E0D6C0;
+  --border:#E0D6C0;  --border-strong:#1B3A2F;
+  --fg:#1B3A2F;  --fg-muted:#2D5040;  --fg-subtle:#3F6E50;  --fg-inverse:#F5EFE5;
+  --link:#3F6E50;  --link-hover:#1B3A2F;
+  --accent:#B8935A;  --accent-strong:#1B3A2F;
+  --band:#1B3A2F;  --band-fg:#F5EFE5;
+
+  --tl-status-healthy-fg:#2E6E4E;  --tl-status-healthy-bg:#DCE8DA;  --tl-status-healthy-ring:#B8CDB1;
+  --tl-status-degraded-fg:#8A5A1F; --tl-status-degraded-bg:#F2E4C9; --tl-status-degraded-ring:#D9BE8A;
+  --tl-status-stale-fg:#8E4A33;    --tl-status-stale-bg:#EFD7CB;    --tl-status-stale-ring:#D4A893;
+  --tl-status-critical-fg:#8C2E2A; --tl-status-critical-bg:#ECCFCC; --tl-status-critical-ring:#C99794;
+  --tl-status-info-fg:#2C5775;     --tl-status-info-bg:#D4DEE6;     --tl-status-info-ring:#9CB1C0;
+
+  --tl-grade-a-fg:#2E6E4E; --tl-grade-a-bg:#B8CDB1;
+  --tl-grade-b-fg:#5A7A3E; --tl-grade-b-bg:#CFD9B0;
+  --tl-grade-c-fg:#8A5A1F; --tl-grade-c-bg:#D9BE8A;
+  --tl-grade-d-fg:#8C2E2A; --tl-grade-d-bg:#C99794;
+}
+
+/* ---------- tl-dark — deep-forest surfaces, cream ink ---------- */
+[data-theme="tl-dark"] {
+  --bg:#14231C;  --surface:#1E3228;  --surface-2:#27412F;
+  --border:#334C3E;  --border-strong:#ECE6D9;
+  --fg:#ECE6D9;  --fg-muted:#AEC3B2;  --fg-subtle:#8FAE97;  --fg-inverse:#14231C;
+  --link:#8FAE97;  --link-hover:#ECE6D9;
+  --accent:#C9A877;  --accent-strong:#C9A877;
+  --band:#0E1B15;  --band-fg:#ECE6D9;
+
+  --tl-status-healthy-fg:#7FC79B;  --tl-status-healthy-bg:#21372B;  --tl-status-healthy-ring:#3A5E47;
+  --tl-status-degraded-fg:#E0B877; --tl-status-degraded-bg:#36301C; --tl-status-degraded-ring:#5A4A26;
+  --tl-status-stale-fg:#E0A488;    --tl-status-stale-bg:#3A271F;    --tl-status-stale-ring:#5A3D30;
+  --tl-status-critical-fg:#E89D98; --tl-status-critical-bg:#3C2120; --tl-status-critical-ring:#5E3330;
+  --tl-status-info-fg:#9DC0D8;     --tl-status-info-bg:#21323D;     --tl-status-info-ring:#3C5666;
+
+  --tl-grade-a-fg:#0E1B15; --tl-grade-a-bg:#7FC79B;
+  --tl-grade-b-fg:#0E1B15; --tl-grade-b-bg:#A8C98A;
+  --tl-grade-c-fg:#14231C; --tl-grade-c-bg:#C9A877;
+  --tl-grade-d-fg:#14231C; --tl-grade-d-bg:#E89D98;
+}
+
+/* ---------- neutral-light — slate ink, accent = ink ---------- */
+[data-theme="neutral-light"] {
+  --bg:#F5F5F3;  --surface:#FFFFFF;  --surface-2:#ECECE8;
+  --border:#E4E4E1;  --border-strong:#1C1C1A;
+  --fg:#1C1C1A;  --fg-muted:#57564F;  --fg-subtle:#78776F;  --fg-inverse:#F7F7F4;
+  --link:#3F3F3A;  --link-hover:#1C1C1A;
+  --accent:#3F3F3A;  --accent-strong:#232320;
+  --band:#232320;  --band-fg:#F7F7F4;
+
+  --tl-status-healthy-fg:#1E7A4A;  --tl-status-healthy-bg:#DCEFE2;  --tl-status-healthy-ring:#A7DCBC;
+  --tl-status-degraded-fg:#7A5A1E; --tl-status-degraded-bg:#F3E8D2; --tl-status-degraded-ring:#E4D2AC;
+  --tl-status-stale-fg:#A33B33;    --tl-status-stale-bg:#F6DEDA;    --tl-status-stale-ring:#E8C2BC;
+  --tl-status-critical-fg:#A33B33; --tl-status-critical-bg:#F6DEDA; --tl-status-critical-ring:#E8C2BC;
+  --tl-status-info-fg:#2C66AE;     --tl-status-info-bg:#E6EDF6;     --tl-status-info-ring:#C3D4EA;
+
+  --tl-grade-a-fg:#0E3D24; --tl-grade-a-bg:#A7DCBC;
+  --tl-grade-b-fg:#3A4A1E; --tl-grade-b-bg:#CFD9B0;
+  --tl-grade-c-fg:#3A2A10; --tl-grade-c-bg:#E4D2AC;
+  --tl-grade-d-fg:#FFFFFF; --tl-grade-d-bg:#A33B33;
+}
+
+/* ---------- neutral-dark — near-black surfaces, slate accent ---------- */
+[data-theme="neutral-dark"] {
+  --bg:#0F0F11;  --surface:#1A1A1D;  --surface-2:#26262A;
+  --border:#2E2E32;  --border-strong:#F4F4F2;
+  --fg:#F4F4F2;  --fg-muted:#B8B8B2;  --fg-subtle:#8E8E88;  --fg-inverse:#0F0F11;
+  --link:#B8B8B2;  --link-hover:#F4F4F2;
+  --accent:#BFBFB8;  --accent-strong:#BFBFB8;
+  --band:#08080A;  --band-fg:#F4F4F2;
+
+  --tl-status-healthy-fg:#6FC793;  --tl-status-healthy-bg:#17311F;  --tl-status-healthy-ring:#2C5238;
+  --tl-status-degraded-fg:#E0B877; --tl-status-degraded-bg:#332C1A; --tl-status-degraded-ring:#4D421F;
+  --tl-status-stale-fg:#E89D88;    --tl-status-stale-bg:#33211C;    --tl-status-stale-ring:#4D332B;
+  --tl-status-critical-fg:#E89088; --tl-status-critical-bg:#331F1D; --tl-status-critical-ring:#4D2E2A;
+  --tl-status-info-fg:#7FB0E0;     --tl-status-info-bg:#182533;     --tl-status-info-ring:#2E4458;
+
+  --tl-grade-a-fg:#08120B; --tl-grade-a-bg:#6FC793;
+  --tl-grade-b-fg:#0F1408; --tl-grade-b-bg:#A8C98A;
+  --tl-grade-c-fg:#1A1407; --tl-grade-c-bg:#E0B877;
+  --tl-grade-d-fg:#1A0E0D; --tl-grade-d-bg:#E89088;
+}
+
+/* ============================================================
+   Legacy --shell-* aliases.
+   TEMPORARY bridge so existing components theme immediately
+   during the token + theme-switch phase. Removed in the
+   component-restyle phase (no --shell-* must remain in src/).
+   ============================================================ */
+:root {
+  --shell-bg: var(--bg);
+  --shell-surface: var(--surface);
+  --shell-border: var(--border);
+  --shell-text: var(--fg);
+  --shell-muted: var(--fg-muted);
+  --shell-accent: var(--accent);
+}
+
+/* ============================================================
+   Expose semantic tokens to Tailwind v4 utilities.
+   ============================================================ */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-fg-inverse: var(--fg-inverse);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-band: var(--band);
+  --color-band-fg: var(--band-fg);
+  --font-display: 'Newsreader', serif;
   --font-body: 'DM Sans', sans-serif;
 }
 
@@ -19,8 +183,8 @@
 }
 
 body {
-  background: var(--shell-bg);
-  color: var(--shell-text);
+  background: var(--bg);
+  color: var(--fg);
   font-family: var(--font-body);
   overflow-x: hidden;
   min-width: 1024px;

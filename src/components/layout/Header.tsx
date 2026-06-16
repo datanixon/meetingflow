@@ -1,4 +1,5 @@
 import { useMeetingStore } from '../../store/meetingStore';
+import { useThemeStore, type ThemeBrand } from '../../store/themeStore';
 import type { SourceMode } from '../../store/types';
 
 const MODES: { value: SourceMode; label: string }[] = [
@@ -7,10 +8,20 @@ const MODES: { value: SourceMode; label: string }[] = [
   { value: 'live', label: 'Live Audio' },
 ];
 
+const BRANDS: { value: ThemeBrand; label: string }[] = [
+  { value: 'tl', label: 'Truth Layer' },
+  { value: 'neutral', label: 'Neutral' },
+];
+
 export function Header() {
   const mode = useMeetingStore(s => s.mode);
   const setMode = useMeetingStore(s => s.setMode);
   const elapsedSec = useMeetingStore(s => s.elapsedSec);
+
+  const brand = useThemeStore(s => s.brand);
+  const themeMode = useThemeStore(s => s.mode);
+  const setBrand = useThemeStore(s => s.setBrand);
+  const toggleMode = useThemeStore(s => s.toggleMode);
 
   const mm = Math.floor(elapsedSec / 60).toString().padStart(2, '0');
   const ss = Math.floor(elapsedSec % 60).toString().padStart(2, '0');
@@ -18,24 +29,26 @@ export function Header() {
   return (
     <header
       className="flex items-center justify-between px-8 py-4 border-b"
-      style={{ borderColor: 'var(--shell-border)' }}
+      style={{ borderColor: 'var(--border)' }}
     >
       <div>
-        <h1 className="text-2xl font-bold" style={{ fontFamily: 'var(--font-display)' }}>
+        <h1 className="text-2xl" style={{ fontFamily: 'var(--font-display)', color: 'var(--fg)' }}>
           MeetingFlow
         </h1>
-        <p className="text-xs mt-0.5" style={{ color: 'var(--shell-muted)' }}>
+        <p className="text-xs mt-0.5" style={{ color: 'var(--fg-muted)' }}>
           Live meeting dynamics
         </p>
       </div>
 
       <div className="flex items-center gap-4">
-        <span className="text-xs font-mono" style={{ color: 'var(--shell-muted)' }}>
+        <span className="text-xs font-mono" style={{ color: 'var(--fg-muted)' }}>
           {mm}:{ss}
         </span>
+
+        {/* Source mode */}
         <div
           className="flex rounded-md overflow-hidden border"
-          style={{ borderColor: 'var(--shell-border)' }}
+          style={{ borderColor: 'var(--border)' }}
         >
           {MODES.map((m, i) => (
             <button
@@ -43,15 +56,58 @@ export function Header() {
               onClick={() => setMode(m.value)}
               className={`px-3 py-1.5 text-xs font-medium transition-colors ${i > 0 ? 'border-l' : ''}`}
               style={{
-                borderColor: 'var(--shell-border)',
-                background: mode === m.value ? 'rgba(192,57,43,0.12)' : 'var(--shell-surface)',
-                color: mode === m.value ? 'var(--shell-accent)' : 'var(--shell-muted)',
+                borderColor: 'var(--border)',
+                background: mode === m.value ? 'var(--surface-2)' : 'var(--surface)',
+                color: mode === m.value ? 'var(--fg)' : 'var(--fg-muted)',
               }}
             >
               {m.label}
             </button>
           ))}
         </div>
+
+        {/* Theme brand */}
+        <div
+          className="flex rounded-md overflow-hidden border"
+          style={{ borderColor: 'var(--border)' }}
+        >
+          {BRANDS.map((b, i) => (
+            <button
+              key={b.value}
+              onClick={() => setBrand(b.value)}
+              className={`px-3 py-1.5 text-xs font-medium transition-colors ${i > 0 ? 'border-l' : ''}`}
+              style={{
+                borderColor: 'var(--border)',
+                background: brand === b.value ? 'var(--surface-2)' : 'var(--surface)',
+                color: brand === b.value ? 'var(--fg)' : 'var(--fg-muted)',
+              }}
+            >
+              {b.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Light / dark toggle */}
+        <button
+          onClick={toggleMode}
+          aria-label={themeMode === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+          title={themeMode === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+          className="flex items-center justify-center rounded-md border w-8 h-8 transition-colors"
+          style={{ borderColor: 'var(--border)', background: 'var(--surface)', color: 'var(--fg)' }}
+        >
+          {themeMode === 'light' ? (
+            // moon
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          ) : (
+            // sun
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+          )}
+        </button>
       </div>
     </header>
   );
