@@ -49,3 +49,7 @@ export const useThemeStore = create<ThemeStore>()(
     },
   ),
 );
+
+/** Active `${brand}-${mode}` key — use as a render/effect dependency. */
+export const useThemeKey = (): ThemeKey =>
+  useThemeStore((s) => themeKey(s.brand, s.mode));

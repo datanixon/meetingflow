@@ -28,20 +28,20 @@ export function FilePicker() {
         onClick={() => inputRef.current?.click()}
         className="px-3 py-1.5 rounded-md text-[13px] font-medium border transition-all"
         style={{
-          background: 'var(--shell-surface)',
-          borderColor: 'var(--shell-border)',
-          color: 'var(--shell-muted)',
+          background: 'var(--surface)',
+          borderColor: 'var(--border)',
+          color: 'var(--fg)',
         }}
       >
         {filename ? 'Change audio' : 'Load audio file'}
       </button>
       {filename && (
-        <span className="text-xs" style={{ color: 'var(--shell-muted)' }}>
+        <span className="text-xs" style={{ color: 'var(--fg-muted)' }}>
           {filename}
         </span>
       )}
       {error && (
-        <span className="text-xs" style={{ color: 'var(--shell-accent)' }}>
+        <span className="text-xs" style={{ color: 'var(--tl-status-critical-fg)' }}>
           {error}
         </span>
       )}

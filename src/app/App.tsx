@@ -55,9 +55,9 @@ export default function App() {
       return (
         <div
           className="h-full min-h-[400px] flex items-center justify-center rounded-lg"
-          style={{ background: 'var(--shell-surface)' }}
+          style={{ background: 'var(--surface)' }}
         >
-          <p className="text-sm" style={{ color: 'var(--shell-muted)' }}>
+          <p className="text-sm" style={{ color: 'var(--fg-muted)' }}>
             {placeholders[mode]}
           </p>
         </div>
@@ -73,9 +73,9 @@ export default function App() {
       return (
         <div
           className="h-full min-h-[400px] flex items-center justify-center rounded-lg px-8 text-center"
-          style={{ background: 'var(--shell-surface)' }}
+          style={{ background: 'var(--surface)' }}
         >
-          <p className="text-sm max-w-md" style={{ color: 'var(--shell-muted)' }}>
+          <p className="text-sm max-w-md" style={{ color: 'var(--fg-muted)' }}>
             This lens requires transcript annotation. Try it in Scenarios mode.
           </p>
         </div>
@@ -101,11 +101,11 @@ export default function App() {
         <>
           <div
             className="text-[11px] uppercase tracking-wider font-semibold mb-3"
-            style={{ color: 'var(--shell-muted)' }}
+            style={{ color: 'var(--fg-muted)' }}
           >
             {labels[activeTab]}
           </div>
-          <p className="text-xs" style={{ color: 'var(--shell-muted)' }}>
+          <p className="text-xs" style={{ color: 'var(--fg-muted)' }}>
             {source ? 'Not available for this source.' : 'Load a source to see analytics.'}
           </p>
         </>
@@ -121,28 +121,28 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: 'var(--shell-bg)' }}>
+    <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg)' }}>
       <Header />
       <TabBar />
 
       <div
         className="px-8 py-3 flex items-center gap-4 flex-wrap"
-        style={{ borderBottom: '1px solid var(--shell-border)' }}
+        style={{ borderBottom: '1px solid var(--border)' }}
       >
         {mode === 'scenarios' && <ScenarioSelector />}
         {mode === 'file' && <TranscriptPicker />}
         {mode === 'live' && <FilePicker />}
         <div className="ml-auto flex items-center gap-3">
           {mode === 'file' && source && (
-            <div className="flex items-center gap-1 rounded-md p-0.5" style={{ background: 'var(--shell-surface)', border: '1px solid var(--shell-border)' }}>
+            <div className="flex items-center gap-1 rounded-md p-0.5" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
               {(['replay', 'overview'] as const).map(m => (
                 <button
                   key={m}
                   onClick={() => setViewMode(m)}
                   className="px-2.5 py-1 rounded text-[12px] font-medium capitalize transition-colors"
                   style={viewMode === m
-                    ? { background: 'var(--shell-bg)', color: 'var(--shell-text)' }
-                    : { color: 'var(--shell-muted)' }}
+                    ? { background: 'var(--bg)', color: 'var(--fg)' }
+                    : { color: 'var(--fg-muted)' }}
                 >
                   {m}
                 </button>
@@ -157,16 +157,16 @@ export default function App() {
         <div className="px-8 pt-3">
           <div
             className="rounded-lg px-4 py-3"
-            style={{ background: 'var(--shell-surface)', border: '1px solid var(--shell-border)' }}
+            style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
           >
             <h3
               className="text-base mb-1"
-              style={{ fontFamily: 'var(--font-display)', color: 'var(--shell-accent)' }}
+              style={{ fontFamily: 'var(--font-display)', color: 'var(--accent)' }}
             >
               {scenarioTitle}
             </h3>
             {scenarioDescription && (
-              <p className="text-[13px] leading-relaxed" style={{ color: 'var(--shell-muted)' }}>
+              <p className="text-[13px] leading-relaxed" style={{ color: 'var(--fg-muted)' }}>
                 {scenarioDescription}
               </p>
             )}

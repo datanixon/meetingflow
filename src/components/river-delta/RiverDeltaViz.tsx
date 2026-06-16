@@ -1,8 +1,9 @@
-import { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect } from 'react';
 import * as d3 from 'd3';
 import { useMeetingStore } from '../../store/meetingStore';
+import { useThemeKey } from '../../store/themeStore';
 import { renderRiverDelta } from '../../viz/d3-river';
-import { riverPalette } from '../../viz/palettes';
+import { getPalette } from '../../viz/palettes';
 
 export function RiverDeltaViz() {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -10,34 +11,40 @@ export function RiverDeltaViz() {
   const participants = useMeetingStore(s => s.participants);
   const participation = useMeetingStore(s => s.participation);
   const sessionDurationSec = useMeetingStore(s => s.sessionDurationSec);
-  const [tooltipText, setTooltipText] = useState('');
+  const themeKey = useThemeKey();
+  const tooltipRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!svgRef.current || participants.length === 0) return;
     const svg = d3.select(svgRef.current);
+    const palette = getPalette(themeKey);
+    // Resolve speaker identity colors against the active theme's categorical series.
+    const themed = participants.map((p, i) => ({
+      ...p,
+      color: palette.series[i % palette.series.length],
+    }));
     renderRiverDelta(
       svg,
       riverTokens,
-      participants,
+      themed,
       participation,
       sessionDurationSec,
-      riverPalette,
+      palette,
       {
-        onHover: (text: string) => setTooltipText(text),
-        onLeave: () => setTooltipText(''),
+        onHover: (text: string) => { if (tooltipRef.current) tooltipRef.current.textContent = text; },
+        onLeave: () => { if (tooltipRef.current) tooltipRef.current.textContent = ''; },
       },
     );
-  }, [riverTokens, participants, participation, sessionDurationSec]);
+  }, [riverTokens, participants, participation, sessionDurationSec, themeKey]);
 
   return (
     <div className="w-full">
       <svg ref={svgRef} className="w-full" style={{ minHeight: 200 }} />
       <div
+        ref={tooltipRef}
         className="h-[18px] text-[11px] font-medium px-1"
-        style={{ color: riverPalette.highlight }}
-      >
-        {tooltipText}
-      </div>
+        style={{ color: 'var(--accent)' }}
+      />
     </div>
   );
 }

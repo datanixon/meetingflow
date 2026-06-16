@@ -1,38 +1,40 @@
-import { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect } from 'react';
 import * as d3 from 'd3';
 import { useMeetingStore } from '../../store/meetingStore';
+import { useThemeKey } from '../../store/themeStore';
 import { renderFractureMap } from '../../viz/d3-fracture';
-import { fracturePalette } from '../../viz/palettes';
+import { getPalette } from '../../viz/palettes';
 
 export function FractureMapViz() {
   const svgRef = useRef<SVGSVGElement>(null);
   const conceptsState = useMeetingStore(s => s.conceptsState);
-  const [tooltipText, setTooltipText] = useState('');
+  const themeKey = useThemeKey();
+  const tooltipRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!svgRef.current || conceptsState.snapshots.length === 0) return;
     const svg = d3.select(svgRef.current);
+    const palette = getPalette(themeKey);
     renderFractureMap(
       svg,
       conceptsState.snapshots,
+      { bg: palette.bg, text: palette.text, muted: palette.muted },
+      palette.states,
       {
-        bg: fracturePalette.bg,
-        text: fracturePalette.text,
-        muted: fracturePalette.muted,
-      },
-      {
-        onHover: (text: string) => setTooltipText(text),
-        onLeave: () => setTooltipText(''),
+        onHover: (text: string) => { if (tooltipRef.current) tooltipRef.current.textContent = text; },
+        onLeave: () => { if (tooltipRef.current) tooltipRef.current.textContent = ''; },
       },
     );
-  }, [conceptsState]);
+  }, [conceptsState, themeKey]);
 
   return (
     <div className="w-full">
       <svg ref={svgRef} className="w-full" style={{ minHeight: 200 }} />
-      <div className="h-[18px] text-[11px] font-medium px-1" style={{ color: fracturePalette.accent }}>
-        {tooltipText}
-      </div>
+      <div
+        ref={tooltipRef}
+        className="h-[18px] text-[11px] font-medium px-1"
+        style={{ color: 'var(--accent)' }}
+      />
     </div>
   );
 }

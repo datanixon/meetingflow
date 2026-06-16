@@ -5,7 +5,7 @@ interface InsightCalloutProps {
   accentColor?: string;
 }
 
-export function InsightCallout({ insight, accentColor = 'var(--shell-accent)' }: InsightCalloutProps) {
+export function InsightCallout({ insight, accentColor = 'var(--accent)' }: InsightCalloutProps) {
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
@@ -13,11 +13,11 @@ export function InsightCallout({ insight, accentColor = 'var(--shell-accent)' }:
       transition={{ type: 'spring', damping: 20, stiffness: 300 }}
       className="rounded-r-md py-2.5 px-3.5 mt-2.5"
       style={{
-        background: `${accentColor}0F`,
+        background: `color-mix(in srgb, ${accentColor} 8%, transparent)`,
         borderLeft: `3px solid ${accentColor}`,
       }}
     >
-      <p className="text-xs leading-relaxed" style={{ color: 'var(--shell-text)' }}>
+      <p className="text-xs leading-relaxed" style={{ color: 'var(--fg)' }}>
         <strong style={{ color: accentColor }}>Insight: </strong>
         {insight}
       </p>

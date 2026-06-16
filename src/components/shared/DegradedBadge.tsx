@@ -6,9 +6,9 @@ export function DegradedBadge() {
       title="These flags came from the offline heuristic (no LLM). Set VITE_EXTRACT_URL to upgrade."
       className="inline-flex items-center text-[9px] uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded"
       style={{
-        background: 'var(--shell-surface)',
-        border: '1px solid var(--shell-border)',
-        color: 'var(--shell-muted)',
+        background: 'var(--tl-status-degraded-bg)',
+        border: '1px solid var(--tl-status-degraded-ring)',
+        color: 'var(--tl-status-degraded-fg)',
       }}
     >
       heuristic — no LLM

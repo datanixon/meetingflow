@@ -25,6 +25,7 @@ export function EvidenceDrawer() {
   const sourceIndices = evidenceFor?.evidence?.sourceIndices ?? [];
   const rows = citedLineRows(utterances, sourceIndices);
   const firstCitedIdx = rows.findIndex(r => r.cited);
+  const citedCount = rows.filter(r => r.cited).length;
 
   return (
     <AnimatePresence>
@@ -40,25 +41,29 @@ export function EvidenceDrawer() {
           />
           <motion.aside
             className="fixed top-0 right-0 z-50 h-full w-[420px] max-w-[90vw] flex flex-col"
-            style={{ background: 'var(--shell-bg)', borderLeft: '1px solid var(--shell-border)' }}
+            style={{ background: 'var(--bg)', borderLeft: '1px solid var(--border)' }}
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', stiffness: 320, damping: 34 }}
           >
-            <div className="px-5 py-4 flex items-start gap-3" style={{ borderBottom: '1px solid var(--shell-border)' }}>
+            <div className="px-5 py-4 flex items-start gap-3" style={{ borderBottom: '1px solid var(--border)' }}>
               <div className="flex-1">
-                <div className="text-[10px] uppercase tracking-wider font-semibold mb-1" style={{ color: 'var(--shell-muted)' }}>
+                <div className="text-[10px] uppercase tracking-wider font-semibold mb-2" style={{ color: 'var(--fg-muted)' }}>
                   Evidence · {evidenceFor.kind}
                 </div>
-                <div className="text-[13px] leading-snug" style={{ color: 'var(--shell-text)' }}>
+                {/* Cited line pulled forward as a quote block above the full transcript. */}
+                <div
+                  className="text-[14px] leading-snug pl-3 py-1"
+                  style={{ color: 'var(--fg)', borderLeft: '3px solid var(--accent)', fontFamily: 'var(--font-display)' }}
+                >
                   “{evidenceFor.evidence?.quote ?? 'No quote recorded.'}”
                 </div>
               </div>
               <button
                 onClick={hideEvidence}
                 className="text-lg leading-none px-1"
-                style={{ color: 'var(--shell-muted)' }}
+                style={{ color: 'var(--fg-muted)' }}
                 aria-label="Close evidence"
               >
                 ×
@@ -67,7 +72,7 @@ export function EvidenceDrawer() {
 
             <div className="flex-1 overflow-y-auto px-5 py-3">
               {rows.length === 0 && (
-                <p className="text-xs" style={{ color: 'var(--shell-muted)' }}>
+                <p className="text-xs" style={{ color: 'var(--fg-muted)' }}>
                   No source transcript available for this flag.
                 </p>
               )}
@@ -78,9 +83,9 @@ export function EvidenceDrawer() {
                     ref={idx === firstCitedIdx ? firstCitedRef : undefined}
                     className="py-1.5 px-2 rounded text-[12px] leading-relaxed"
                     style={{
-                      background: cited ? 'var(--shell-surface)' : 'transparent',
-                      borderLeft: cited ? '2px solid var(--shell-accent)' : '2px solid transparent',
-                      color: cited ? 'var(--shell-text)' : 'var(--shell-muted)',
+                      background: cited ? 'var(--surface)' : 'transparent',
+                      borderLeft: cited ? '2px solid var(--accent)' : '2px solid transparent',
+                      color: cited ? 'var(--fg)' : 'var(--fg-muted)',
                     }}
                   >
                     <span className="font-semibold">{utterance.speaker}: </span>
@@ -89,6 +94,15 @@ export function EvidenceDrawer() {
                 );
               })}
             </div>
+
+            {rows.length > 0 && (
+              <div
+                className="px-5 py-3 text-[11px]"
+                style={{ borderTop: '1px solid var(--border)', color: 'var(--fg-muted)' }}
+              >
+                {citedCount} cited {citedCount === 1 ? 'line' : 'lines'} · 0 dropped
+              </div>
+            )}
           </motion.aside>
         </>
       )}

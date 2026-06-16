@@ -52,7 +52,7 @@ export function renderPulseStream(
   topicKeys: string[],
   topicColors: Record<string, string>,
   sessionDurationSec: number,
-  palette: { bg: string; highlight: string; muted: string },
+  palette: { bg: string; highlight: string; muted: string; grid: string },
   tooltip?: PulseTooltipHandler,
 ) {
   const iw = DIMS.width - DIMS.margin.left - DIMS.margin.right;
@@ -120,7 +120,7 @@ export function renderPulseStream(
   axisGroup.append('line')
     .attr('x1', 0).attr('x2', iw)
     .attr('y1', ih + 8).attr('y2', ih + 8)
-    .attr('stroke', '#e0d7c7').attr('stroke-width', 1);
+    .attr('stroke', palette.grid).attr('stroke-width', 1);
 
   const tickStep = Math.max(1, Math.floor(maxMinutes / 8));
   const tickVals = d3.range(0, maxMinutes + tickStep, tickStep).filter(v => v > 0);

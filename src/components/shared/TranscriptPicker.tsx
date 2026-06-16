@@ -37,20 +37,25 @@ export function TranscriptPicker() {
         disabled={busy}
         className="px-3 py-1.5 rounded-md text-[13px] font-medium border transition-all disabled:opacity-60"
         style={{
-          background: 'var(--shell-surface)',
-          borderColor: 'var(--shell-border)',
-          color: 'var(--shell-muted)',
+          background: 'var(--surface)',
+          borderColor: 'var(--border)',
+          color: 'var(--fg)',
         }}
       >
         {busy ? 'Extracting…' : loadedFilename ? 'Change transcript' : 'Load transcript'}
       </button>
       {loadedFilename && (
-        <span className="text-xs" style={{ color: 'var(--shell-muted)' }}>
+        <span className="text-xs" style={{ color: 'var(--fg-muted)' }}>
           {loadedFilename}
         </span>
       )}
+      {!loadedFilename && !error && !busy && (
+        <span className="text-xs" style={{ color: 'var(--fg-subtle)' }}>
+          .vtt · .srt · .txt · .md — up to 5 MB
+        </span>
+      )}
       {error && (
-        <span className="text-xs" style={{ color: 'var(--shell-accent)' }}>
+        <span className="text-xs" style={{ color: 'var(--tl-status-critical-fg)' }}>
           {error}
         </span>
       )}

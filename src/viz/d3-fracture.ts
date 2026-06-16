@@ -1,5 +1,6 @@
 import * as d3 from 'd3';
 import type { ConceptSnapshot } from '../sources/types';
+import type { StateColorMap } from './palettes';
 import { addGlowFilter } from './d3-shared';
 
 const DIMS = {
@@ -13,19 +14,11 @@ export interface FractureTooltipHandler {
   onLeave: () => void;
 }
 
-const STATE_COLORS: Record<string, { fill: string; stroke: string; label: string }> = {
-  unified:   { fill: '#8b735580', stroke: '#8b7355', label: 'Unified' },
-  fractured: { fill: '#a9322680', stroke: '#a93226', label: 'Fractured' },
-  bridged:   { fill: '#b8860ba0', stroke: '#b8860b', label: 'Bridged' },
-  merged:    { fill: '#8b4513a0', stroke: '#8b4513', label: 'Merged' },
-  resolved:  { fill: '#e67e22c0', stroke: '#e67e22', label: 'Resolved' },
-  absorbed:  { fill: '#8a7968a0', stroke: '#8a7968', label: 'Absorbed' },
-};
-
 export function renderFractureMap(
   svg: d3.Selection<SVGSVGElement, unknown, null, undefined>,
   conceptStates: ConceptSnapshot[],
   palette: { bg: string; text: string; muted: string },
+  stateColors: StateColorMap,
   tooltip?: FractureTooltipHandler,
 ) {
   svg
@@ -58,7 +51,7 @@ export function renderFractureMap(
       bridgeLayer.append('path')
         .attr('d', `M ${c.x} ${c.y} Q ${midX} ${midY}, ${target.x} ${target.y}`)
         .attr('fill', 'none')
-        .attr('stroke', '#b8860b')
+        .attr('stroke', stateColors.bridged.stroke)
         .attr('stroke-width', 2)
         .attr('stroke-dasharray', '6,4')
         .attr('opacity', 0.5);
@@ -68,7 +61,7 @@ export function renderFractureMap(
         .attr('x', midX)
         .attr('y', midY - 5)
         .attr('text-anchor', 'middle')
-        .attr('fill', '#b8860b')
+        .attr('fill', stateColors.bridged.stroke)
         .attr('font-size', '8px')
         .attr('font-family', "'DM Sans', sans-serif")
         .text('bridge');
@@ -77,7 +70,7 @@ export function renderFractureMap(
 
   // Draw concept nodes
   conceptStates.forEach(c => {
-    const colors = STATE_COLORS[c.state] || STATE_COLORS.unified;
+    const colors = stateColors[c.state] || stateColors.unified;
     const nodeG = nodeLayer.append('g')
       .attr('transform', `translate(${c.x},${c.y})`)
       .style('cursor', 'pointer');

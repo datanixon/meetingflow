@@ -71,11 +71,11 @@ export function SpeakerReview() {
   const selectedCount = groups.filter(g => g.selected).length;
 
   return (
-    <div className="h-full overflow-y-auto rounded-lg p-6" style={{ background: 'var(--shell-surface)' }}>
-      <h2 className="text-lg mb-1" style={{ fontFamily: 'var(--font-display)', color: 'var(--shell-text)' }}>
+    <div className="h-full overflow-y-auto rounded-lg p-6" style={{ background: 'var(--surface)' }}>
+      <h2 className="text-lg mb-1" style={{ fontFamily: 'var(--font-display)', color: 'var(--fg)' }}>
         Review speakers
       </h2>
-      <p className="text-[13px] mb-4" style={{ color: 'var(--shell-muted)' }}>
+      <p className="text-[13px] mb-4" style={{ color: 'var(--fg-muted)' }}>
         Merge duplicate labels, rename, or exclude noise speakers before analysis.
       </p>
 
@@ -84,7 +84,7 @@ export function SpeakerReview() {
           <div
             key={g.id}
             className="flex items-center gap-3 rounded-md px-3 py-2"
-            style={{ background: 'var(--shell-bg)', border: '1px solid var(--shell-border)', opacity: g.excluded ? 0.55 : 1 }}
+            style={{ background: 'var(--bg)', border: '1px solid var(--border)', opacity: g.excluded ? 0.55 : 1 }}
           >
             <input type="checkbox" checked={g.selected} onChange={e => update(g.id, { selected: e.target.checked })} />
             <input
@@ -92,7 +92,7 @@ export function SpeakerReview() {
               onChange={e => update(g.id, { canonical: e.target.value })}
               disabled={g.excluded}
               className="text-[13px] font-medium bg-transparent outline-none border-b"
-              style={{ color: 'var(--shell-text)', borderColor: 'var(--shell-border)' }}
+              style={{ color: 'var(--fg)', borderColor: 'var(--border)' }}
             />
             <div className="flex flex-wrap gap-1 flex-1">
               {g.members.map(m => (
@@ -101,7 +101,7 @@ export function SpeakerReview() {
                   onClick={() => splitMember(m)}
                   title="Split out"
                   className="text-[10px] px-1.5 py-0.5 rounded"
-                  style={{ background: 'var(--shell-surface)', color: 'var(--shell-muted)' }}
+                  style={{ background: 'var(--surface-2)', color: 'var(--fg-muted)' }}
                 >
                   {m} {g.members.length > 1 ? '×' : ''}
                 </button>
@@ -110,7 +110,7 @@ export function SpeakerReview() {
             <button
               onClick={() => update(g.id, { excluded: !g.excluded })}
               className="text-[11px] px-2 py-1 rounded"
-              style={{ color: g.excluded ? 'var(--shell-accent)' : 'var(--shell-muted)' }}
+              style={{ color: g.excluded ? 'var(--tl-status-stale-fg)' : 'var(--fg-muted)' }}
             >
               {g.excluded ? 'excluded' : 'exclude'}
             </button>
@@ -123,25 +123,25 @@ export function SpeakerReview() {
           onClick={mergeSelected}
           disabled={selectedCount < 2}
           className="px-3 py-1.5 rounded-md text-[13px] font-medium border disabled:opacity-50"
-          style={{ background: 'var(--shell-bg)', borderColor: 'var(--shell-border)', color: 'var(--shell-text)' }}
+          style={{ background: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--fg)' }}
         >
           Merge selected ({selectedCount})
         </button>
         <div className="ml-auto flex items-center gap-2">
-          <button onClick={cancelReview} className="px-3 py-1.5 rounded-md text-[13px]" style={{ color: 'var(--shell-muted)' }}>
+          <button onClick={cancelReview} className="px-3 py-1.5 rounded-md text-[13px]" style={{ color: 'var(--fg-muted)' }}>
             Cancel
           </button>
           <button
             onClick={confirm}
             disabled={busy}
-            className="px-4 py-1.5 rounded-md text-[13px] font-semibold disabled:opacity-60"
-            style={{ background: 'var(--shell-accent)', color: '#fff' }}
+            className="px-4 py-1.5 rounded-md text-[13px] font-medium border disabled:opacity-60"
+            style={{ background: 'var(--band)', color: 'var(--band-fg)', borderColor: 'var(--border-strong)' }}
           >
             {busy ? 'Analyzing…' : 'Confirm & analyze'}
           </button>
         </div>
       </div>
-      {error && <p className="text-xs mt-3" style={{ color: 'var(--shell-accent)' }}>{error}</p>}
+      {error && <p className="text-xs mt-3" style={{ color: 'var(--tl-status-critical-fg)' }}>{error}</p>}
     </div>
   );
 }

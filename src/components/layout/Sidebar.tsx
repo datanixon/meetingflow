@@ -14,9 +14,9 @@ export function Sidebar({ children }: SidebarProps) {
         onClick={() => setCollapsed(!collapsed)}
         className="absolute -left-3 top-3 z-10 w-6 h-6 rounded-full flex items-center justify-center text-xs border"
         style={{
-          background: 'var(--shell-surface)',
-          borderColor: 'var(--shell-border)',
-          color: 'var(--shell-muted)',
+          background: 'var(--surface)',
+          borderColor: 'var(--border)',
+          color: 'var(--fg-muted)',
         }}
       >
         {collapsed ? '<' : '>'}

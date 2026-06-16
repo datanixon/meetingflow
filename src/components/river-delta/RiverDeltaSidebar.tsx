@@ -1,48 +1,67 @@
 import { useMeetingStore } from '../../store/meetingStore';
-import { riverPalette } from '../../viz/palettes';
+import { useThemeKey } from '../../store/themeStore';
+import { getPalette } from '../../viz/palettes';
 
 export function RiverDeltaSidebar() {
   const participants = useMeetingStore(s => s.participants);
   const participation = useMeetingStore(s => s.participation);
+  const themeKey = useThemeKey();
+  const palette = getPalette(themeKey);
 
   return (
     <div>
-      <div className="text-[11px] uppercase tracking-wider font-semibold mb-3" style={{ color: riverPalette.muted }}>
+      <div className="text-[11px] uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--fg-muted)' }}>
         Total vs. 2-min share
       </div>
       <div className="flex gap-3.5 mb-4 -mt-0.5">
-        <div className="flex items-center gap-1.5 text-[10px]" style={{ color: riverPalette.muted }}>
-          <div className="w-3.5 h-[5px] rounded-sm" style={{ background: riverPalette.muted }} />
+        <div className="flex items-center gap-1.5 text-[10px]" style={{ color: 'var(--fg-muted)' }}>
+          <div className="w-3.5 h-[5px] rounded-sm" style={{ background: 'var(--fg-muted)', opacity: 0.4 }} />
           Total
         </div>
-        <div className="flex items-center gap-1.5 text-[10px]" style={{ color: riverPalette.muted }}>
-          <div className="w-3.5 h-[5px] rounded-sm" style={{ background: riverPalette.highlight }} />
+        <div className="flex items-center gap-1.5 text-[10px]" style={{ color: 'var(--fg-muted)' }}>
+          <div className="w-3.5 h-[5px] rounded-sm" style={{ background: 'var(--accent)' }} />
           Last 2 min
         </div>
       </div>
 
-      {participants.map(p => {
+      {participants.map((p, i) => {
         const total = participation.totalShare[p.id] || 0;
         const window = participation.windowShare[p.id] || 0;
+        const color = palette.series[i % palette.series.length];
+        // Momentum: is this speaker rising or fading vs. their whole-meeting share?
+        const delta = window - total;
+        const momentum = delta > 0.03 ? '↑' : delta < -0.03 ? '↓' : '→';
+        const momentumColor = delta > 0.03
+          ? 'var(--tl-status-healthy-fg)'
+          : delta < -0.03
+            ? 'var(--tl-status-stale-fg)'
+            : 'var(--fg-subtle)';
         return (
           <div key={p.id} className="flex items-center gap-2 mb-2.5">
             <div
               className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-              style={{ background: p.color }}
+              style={{ background: color }}
             />
-            <div className="text-xs w-14 flex-shrink-0" style={{ color: riverPalette.text }}>
+            <div className="text-xs w-14 flex-shrink-0" style={{ color: 'var(--fg)' }}>
               {p.name}
             </div>
             <div className="flex-1 relative h-4">
               <div
                 className="absolute top-0 left-0 h-[7px] rounded-sm transition-all duration-500"
-                style={{ background: riverPalette.muted, width: `${Math.round(total * 100)}%` }}
+                style={{ background: 'var(--fg-muted)', opacity: 0.4, width: `${Math.round(total * 100)}%` }}
               />
               <div
                 className="absolute top-[9px] left-0 h-[7px] rounded-sm transition-all duration-500"
-                style={{ background: riverPalette.highlight, width: `${Math.round(window * 100)}%` }}
+                style={{ background: 'var(--accent)', width: `${Math.round(window * 100)}%` }}
               />
             </div>
+            <span
+              className="text-xs font-medium w-3 text-center flex-shrink-0"
+              style={{ color: momentumColor }}
+              title={delta > 0.03 ? 'Rising' : delta < -0.03 ? 'Fading' : 'Steady'}
+            >
+              {momentum}
+            </span>
           </div>
         );
       })}

@@ -142,21 +142,6 @@
 }
 
 /* ============================================================
-   Legacy --shell-* aliases.
-   TEMPORARY bridge so existing components theme immediately
-   during the token + theme-switch phase. Removed in the
-   component-restyle phase (no --shell-* must remain in src/).
-   ============================================================ */
-:root {
-  --shell-bg: var(--bg);
-  --shell-surface: var(--surface);
-  --shell-border: var(--border);
-  --shell-text: var(--fg);
-  --shell-muted: var(--fg-muted);
-  --shell-accent: var(--accent);
-}
-
-/* ============================================================
    Expose semantic tokens to Tailwind v4 utilities.
    ============================================================ */
 @theme inline {

@@ -7,6 +7,7 @@ import {
   unresolvedFractures,
   alignmentVerdict,
   representativeToken,
+  trustSummary,
 } from './overviewData';
 import type { Participant, Topic } from '../store/types';
 import type {
@@ -121,5 +122,56 @@ describe('representativeToken', () => {
   });
   it('returns null when nothing matches', () => {
     expect(representativeToken({ kind: 'pulse', topic: 'Ghost' }, tokens)).toBeNull();
+  });
+});
+
+describe('trustSummary', () => {
+  const healthyConcepts: ConceptsState = {
+    alignmentScore: 92, fracturedCount: 0,
+    snapshots: [{ id: 'scope', label: 'scope', x: 0, y: 0, state: 'unified', fragments: [], bridges: [], mentions: 2 }],
+  };
+  const fracturedConcepts: ConceptsState = {
+    alignmentScore: 30, fracturedCount: 2,
+    snapshots: [
+      { id: 'velocity', label: 'velocity', x: 0, y: 0, state: 'fractured', fragments: ['a', 'b'], bridges: [], mentions: 4 },
+      { id: 'scope', label: 'scope', x: 0, y: 0, state: 'fractured', fragments: ['c'], bridges: [], mentions: 2 },
+    ],
+  };
+  const river: RiverToken[] = [
+    { kind: 'river', speaker: 'Alice', type: 'new', startSec: 0, endSec: 1, isFinal: true, evidence: { sourceIndices: [0], quote: 'a' } },
+    { kind: 'river', speaker: 'Bob', type: 'new', startSec: 0, endSec: 1, isFinal: true, evidence: { sourceIndices: [1], quote: 'b' } },
+  ];
+  const pulse: PulseToken[] = [
+    { kind: 'pulse', topic: 'Roadmap', weight: 2, startSec: 0, evidence: { sourceIndices: [0], quote: 'r' } },
+    { kind: 'pulse', topic: 'Hiring', weight: 1, startSec: 0, evidence: { sourceIndices: [1], quote: 'h' } },
+  ];
+
+  it('grades a balanced, aligned meeting highly', () => {
+    const balanced: ParticipationState = { totalShare: { Alice: 0.5, Bob: 0.5 }, windowShare: {}, imbalance: 0.0, imbalanceAboveThresholdSec: 0 };
+    const stable: TopicState = { shares: { Roadmap: 0.5, Hiring: 0.5 }, durations: {}, driftScore: 0 };
+    const t = trustSummary(participants, balanced, topics, stable, healthyConcepts, { river, pulse, fracture: [] });
+    expect(t.grade).toBe('A');
+    expect(t.tone).toBe('healthy');
+    expect(t.openFractures).toBe(0);
+  });
+
+  it('grades a lopsided, fixated, fractured meeting poorly', () => {
+    const t = trustSummary(participants, participation, topics, topicState, fracturedConcepts, { river, pulse, fracture: [] });
+    expect(t.grade).toBe('D');
+    expect(t.tone).toBe('critical');
+    expect(t.openFractures).toBe(2);
+    expect(t.verdict).toMatch(/Alice/);
+  });
+
+  it('counts every row as a flag and reports unlinked rows as dropped', () => {
+    const balanced: ParticipationState = { totalShare: { Alice: 0.5, Bob: 0.5 }, windowShare: {}, imbalance: 0, imbalanceAboveThresholdSec: 0 };
+    const stable: TopicState = { shares: { Roadmap: 0.5, Hiring: 0.5 }, durations: {}, driftScore: 0 };
+    // 2 speakers + 2 topics + 0 unresolved fractures, all evidence-linked.
+    const linked = trustSummary(participants, balanced, topics, stable, healthyConcepts, { river, pulse, fracture: [] });
+    expect(linked.flagCount).toBe(4);
+    expect(linked.droppedCount).toBe(0);
+    // Drop the pulse evidence: those two topic rows can no longer resolve to a token.
+    const dropped = trustSummary(participants, balanced, topics, stable, healthyConcepts, { river, pulse: [], fracture: [] });
+    expect(dropped.droppedCount).toBe(2);
   });
 });

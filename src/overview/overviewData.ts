@@ -68,6 +68,76 @@ export function alignmentVerdict(score: number): string {
   return 'Significant divergence — concepts fractured.';
 }
 
+export type TrustGrade = 'A' | 'B' | 'C' | 'D';
+export type TrustTone = 'healthy' | 'degraded' | 'critical';
+
+export interface TrustSummary {
+  grade: TrustGrade;
+  tone: TrustTone;
+  verdict: string;
+  topSharePct: number;
+  alignment: number;
+  openFractures: number;
+  flagCount: number;
+  droppedCount: number;
+}
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// Post-run trust verdict: a composite grade over floor balance, topic drift and
+// concept alignment, plus the evidence-linking audit ("N flags, 0 dropped").
+export function trustSummary(
+  participants: Participant[],
+  participation: ParticipationState,
+  topics: Topic[],
+  topicState: TopicState,
+  conceptsState: ConceptsState,
+  tokens: { river: RiverToken[]; pulse: PulseToken[]; fracture: FractureToken[] },
+): TrustSummary {
+  const leaderboard = floorLeaderboard(participants, participation);
+  const allocation = topicAllocation(topics, topicState);
+  const fractures = unresolvedFractures(conceptsState);
+
+  const topSharePct = leaderboard[0]?.sharePct ?? 0;
+  const alignment = conceptsState.alignmentScore;
+  const openFractures = fractures.length;
+
+  const floorPenalty = participation.imbalance > 0.5 ? 18 : participation.imbalance > 0.34 ? 10 : 0;
+  const driftPenalty = topicState.driftScore > 0 ? 10 : 0;
+  const composite = Math.max(0, Math.min(100, alignment - floorPenalty - driftPenalty));
+
+  const { grade, tone }: { grade: TrustGrade; tone: TrustTone } =
+    composite >= 85 ? { grade: 'A', tone: 'healthy' }
+    : composite >= 70 ? { grade: 'B', tone: 'healthy' }
+    : composite >= 50 ? { grade: 'C', tone: 'degraded' }
+    : { grade: 'D', tone: 'critical' };
+
+  const dom = participants.find(p => p.id === participation.dominantSpeaker);
+  const floorPart = participation.imbalance > 0.34 && dom
+    ? `${dom.name} carried the floor`
+    : 'the floor stayed balanced';
+  const topicPart = topicState.driftScore > 0 && topicState.dominantTopic
+    ? `attention fixated on ${topicState.dominantTopic}`
+    : 'attention stayed spread';
+  const alignPart = alignment >= 70
+    ? 'the room kept shared definitions'
+    : alignment >= 40
+      ? 'some concepts diverged'
+      : 'core concepts fractured';
+  const verdict = `${cap(floorPart)}, ${topicPart}, and ${alignPart}.`;
+
+  // Every overview row should resolve to a cited token. Anything that can't is "dropped".
+  const rows: Row[] = [
+    ...leaderboard.map(r => ({ kind: 'river', speaker: r.id }) as Row),
+    ...allocation.map(r => ({ kind: 'pulse', topic: r.label }) as Row),
+    ...fractures.map(c => ({ kind: 'fracture', concept: c.label }) as Row),
+  ];
+  const flagCount = rows.length;
+  const droppedCount = rows.filter(r => representativeToken(r, tokens) === null).length;
+
+  return { grade, tone, verdict, topSharePct, alignment, openFractures, flagCount, droppedCount };
+}
+
 type Row =
   | { kind: 'river'; speaker: string }
   | { kind: 'pulse'; topic: string }

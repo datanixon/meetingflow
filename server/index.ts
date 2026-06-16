@@ -33,6 +33,5 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  // eslint-disable-next-line no-console
   console.log(`[extract] listening on http://localhost:${PORT}/api/extract`);
 });

@@ -23,6 +23,8 @@ interface RiverPalette {
   muted: string;
   accent: string;
   highlight: string;
+  grid: string;
+  dark: boolean;
 }
 
 interface RiverStats {
@@ -126,7 +128,7 @@ export function renderRiverDelta(
     .attr('x2', d => xScale(d * MINUTE_SEC))
     .attr('y1', -5)
     .attr('y2', ih + 5)
-    .attr('stroke', '#e0d7c7')
+    .attr('stroke', palette.grid)
     .attr('stroke-width', 0.5);
 
   axisLayer.append('text')
@@ -212,7 +214,7 @@ export function renderRiverDelta(
       .attr('cx', cx)
       .attr('cy', cy)
       .attr('r', r)
-      .attr('fill', isOrphaned ? '#c9beae' : (p?.color || palette.muted))
+      .attr('fill', isOrphaned ? (palette.dark ? '#5C6A60' : '#C9BEAE') : (p?.color || palette.muted))
       .attr('stroke', isOrphaned ? palette.muted : 'none')
       .attr('stroke-width', isOrphaned ? 1 : 0)
       .attr('opacity', isOrphaned ? 0.4 : 0.9)

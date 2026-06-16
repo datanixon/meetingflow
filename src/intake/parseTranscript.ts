@@ -12,7 +12,7 @@ export function detectFormat(filename: string, content: string): TranscriptForma
   if (ext === 'txt' || ext === 'md') return 'text';
 
   // Sniff when extension is unhelpful.
-  if (/^﻿?WEBVTT/.test(content)) return 'vtt';
+  if (/^\uFEFF?WEBVTT/.test(content)) return 'vtt';
   if (/\d+\s*\r?\n\d{2}:\d{2}:\d{2},\d{3}\s*-->/.test(content)) return 'srt';
   return 'text';
 }
