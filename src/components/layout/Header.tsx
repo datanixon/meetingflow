@@ -13,10 +13,30 @@ const BRANDS: { value: ThemeBrand; label: string }[] = [
   { value: 'neutral', label: 'Neutral' },
 ];
 
+// The Horizon mark: a circle bisected by a horizon line, bottom half filled,
+// the line extending past each edge. Single-color, inherits the ink token.
+function HorizonMark() {
+  return (
+    <svg viewBox="-9 7 118 86" width="26" height="19" style={{ display: 'block', color: 'var(--fg)' }} aria-hidden>
+      <defs>
+        <clipPath id="mf-horizon">
+          <rect x="-9" y="50" width="118" height="43" />
+        </clipPath>
+      </defs>
+      <circle cx="50" cy="50" r="42" fill="currentColor" clipPath="url(#mf-horizon)" />
+      <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="1.512" />
+      <line x1="-7.96" y1="50" x2="107.96" y2="50" stroke="currentColor" strokeWidth="2.016" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function Header() {
   const mode = useMeetingStore(s => s.mode);
   const setMode = useMeetingStore(s => s.setMode);
   const elapsedSec = useMeetingStore(s => s.elapsedSec);
+  const source = useMeetingStore(s => s.source);
+  const scenarioTitle = useMeetingStore(s => s.scenarioTitle);
+  const loadedFilename = useMeetingStore(s => s.loadedFilename);
 
   const brand = useThemeStore(s => s.brand);
   const themeMode = useThemeStore(s => s.mode);
@@ -26,18 +46,33 @@ export function Header() {
   const mm = Math.floor(elapsedSec / 60).toString().padStart(2, '0');
   const ss = Math.floor(elapsedSec % 60).toString().padStart(2, '0');
 
+  // Loaded-source chip: which transcript / scenario is in play.
+  const loadedSource = source ? (loadedFilename ?? scenarioTitle) : null;
+
   return (
     <header
       className="flex items-center justify-between px-8 py-4 border-b"
       style={{ borderColor: 'var(--border)' }}
     >
-      <div>
-        <h1 className="text-2xl" style={{ fontFamily: 'var(--font-display)', color: 'var(--fg)' }}>
-          MeetingFlow
-        </h1>
-        <p className="text-xs mt-0.5" style={{ color: 'var(--fg-muted)' }}>
-          Live meeting dynamics
-        </p>
+      <div className="flex items-center gap-3">
+        <HorizonMark />
+        <div>
+          <h1 className="text-xl" style={{ fontFamily: 'var(--font-display)', fontWeight: 500, letterSpacing: '-0.005em', color: 'var(--fg)' }}>
+            MeetingFlow
+          </h1>
+          <p className="text-xs mt-0.5" style={{ color: 'var(--fg-muted)' }}>
+            Live meeting dynamics
+          </p>
+        </div>
+        {loadedSource && (
+          <span
+            className="ml-2 inline-flex items-center max-w-[220px] truncate text-[11px] font-medium px-2.5 py-1 rounded-full"
+            style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--fg-muted)' }}
+            title={loadedSource}
+          >
+            {loadedSource}
+          </span>
+        )}
       </div>
 
       <div className="flex items-center gap-4">
