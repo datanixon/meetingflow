@@ -2,6 +2,8 @@ import { useMeetingStore } from '../../store/meetingStore';
 import { useThemeKey } from '../../store/themeStore';
 import { getPalette } from '../../viz/palettes';
 import { DegradedBadge } from '../shared/DegradedBadge';
+import { LegendKey } from '../shared/LegendKey';
+import { fractureLegend } from '../shared/lensLegends';
 
 export function AlignmentMeter() {
   const conceptsState = useMeetingStore(s => s.conceptsState);
@@ -85,6 +87,7 @@ export function AlignmentMeter() {
           );
         })}
       </div>
+      <LegendKey entries={fractureLegend} />
     </div>
   );
 }

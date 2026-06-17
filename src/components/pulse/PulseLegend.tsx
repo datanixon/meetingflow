@@ -2,6 +2,8 @@ import { useMeetingStore } from '../../store/meetingStore';
 import { useThemeKey } from '../../store/themeStore';
 import { getPalette } from '../../viz/palettes';
 import { DegradedBadge } from '../shared/DegradedBadge';
+import { LegendKey } from '../shared/LegendKey';
+import { pulseLegend } from '../shared/lensLegends';
 
 // Per-scenario attention flag, derived from the drift calculator.
 function attentionFlag(driftScore: number, dominantTopic?: string): {
@@ -77,6 +79,7 @@ export function PulseLegend() {
           {topicState.driftScore === 0 ? 'Stable' : 'Drifted from opening topic'}
         </div>
       </div>
+      <LegendKey entries={pulseLegend} />
     </div>
   );
 }
