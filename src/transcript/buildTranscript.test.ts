@@ -44,6 +44,6 @@ describe('buildScenarioTranscript', () => {
 
   it('attaches synthetic evidence so the drawer is never blank', () => {
     const out = buildScenarioTranscript([river({ label: 'Opens', startSec: 0 })], people);
-    expect(out[0].token.evidence).toEqual({ sourceIndices: [], quote: 'Opens' });
+    expect(out[0].token!.evidence).toEqual({ sourceIndices: [], quote: 'Opens' });
   });
 });
