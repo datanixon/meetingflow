@@ -1,6 +1,8 @@
 import { useMeetingStore } from '../../store/meetingStore';
 import { useThemeKey } from '../../store/themeStore';
 import { getPalette } from '../../viz/palettes';
+import { LegendKey } from '../shared/LegendKey';
+import { riverLegend } from '../shared/lensLegends';
 
 export function RiverDeltaSidebar() {
   const participants = useMeetingStore(s => s.participants);
@@ -65,6 +67,7 @@ export function RiverDeltaSidebar() {
           </div>
         );
       })}
+      <LegendKey entries={riverLegend} />
     </div>
   );
 }
