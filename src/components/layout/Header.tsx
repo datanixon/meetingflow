@@ -62,7 +62,7 @@ export function Header() {
             MeetingFlow
           </h1>
           <p className="text-xs mt-0.5" style={{ color: 'var(--fg-muted)' }}>
-            Live meeting dynamics
+            Meeting dynamics, after the fact
           </p>
         </div>
         {loadedSource && (
@@ -77,9 +77,11 @@ export function Header() {
       </div>
 
       <div className="flex items-center gap-4">
-        <span className="text-xs font-mono" style={{ color: 'var(--fg-muted)' }}>
-          {mm}:{ss}
-        </span>
+        {source && (
+          <span className="text-xs font-mono" style={{ color: 'var(--fg-muted)' }} title="Replay position">
+            {mm}:{ss}
+          </span>
+        )}
 
         {/* Source mode */}
         <div

@@ -93,7 +93,7 @@ export default function App() {
   const renderSidebar = () => {
     if (!source || !tabSupported) {
       const labels: Record<string, string> = {
-        river: 'Volume vs. Influence',
+        river: 'Floor share',
         pulse: 'Topic Legend',
         fracture: 'Shared Understanding',
       };
