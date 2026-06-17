@@ -46,6 +46,12 @@ export function OverviewView() {
   const trust = trustSummary(participants, participation, topics, topicState, conceptsState, tokens);
   const grade = trust.grade.toLowerCase();
 
+  // In heuristic mode (no LLM) the alignment-derived grade is keyword-frequency
+  // noise — suppress the letter grade + the 0-100 alignment number and show a
+  // qualitative read instead, so we don't manufacture false precision.
+  const heuristic = pulseDegraded || fractureDegraded;
+  const alignWord = trust.alignment >= 70 ? 'High' : trust.alignment >= 40 ? 'Mixed' : 'Low';
+
   return (
     <div className="h-full overflow-y-auto rounded-lg p-5" style={{ background: 'var(--surface)' }}>
       {/* Verdict band — always-dark "inverted pairing" surface */}
@@ -57,19 +63,28 @@ export function OverviewView() {
           className="flex-shrink-0 rounded-full flex items-center justify-center"
           style={{
             width: 58, height: 58,
-            background: `var(--tl-grade-${grade}-bg)`,
-            color: `var(--tl-grade-${grade}-fg)`,
+            background: heuristic ? 'var(--tl-status-degraded-bg)' : `var(--tl-grade-${grade}-bg)`,
+            color: heuristic ? 'var(--tl-status-degraded-fg)' : `var(--tl-grade-${grade}-fg)`,
+            border: heuristic ? '1px solid var(--tl-status-degraded-ring)' : 'none',
             fontFamily: 'var(--font-display)', fontSize: 30,
           }}
+          title={heuristic ? 'Heuristic extraction — no LLM. No graded score.' : undefined}
         >
-          {trust.grade}
+          {heuristic ? '≈' : trust.grade}
         </span>
-        <p className="flex-1 leading-snug" style={{ fontFamily: 'var(--font-display)', fontSize: 21, maxWidth: '62ch' }}>
-          {trust.verdict}
-        </p>
+        <div className="flex-1">
+          <p className="leading-snug" style={{ fontFamily: 'var(--font-display)', fontSize: 21, maxWidth: '62ch' }}>
+            {trust.verdict}
+          </p>
+          {heuristic && (
+            <p className="text-[11px] mt-1.5" style={{ opacity: 0.75 }}>
+              Heuristic read — no LLM. Directional, not a graded score.
+            </p>
+          )}
+        </div>
         <div className="flex gap-6 flex-shrink-0">
           <Stat value={`${trust.topSharePct}%`} label="top floor share" />
-          <Stat value={`${trust.alignment}`} label="alignment" />
+          <Stat value={heuristic ? alignWord : `${trust.alignment}`} label="alignment" />
           <Stat value={`${trust.openFractures}`} label="open fractures" />
         </div>
       </div>

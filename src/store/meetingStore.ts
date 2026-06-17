@@ -248,12 +248,45 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
 
     const result = await buildFileResult(pendingFilename, pendingContent, plan); // throws on failure; caller handles
     const src = new FileSource(result);
-    get().attachSource(src);
+    get().attachSource(src); // resets engines + buffers, registers callbacks
+
+    // Post-hoc tool: show the answer first. Apply the context and run every token
+    // through the engines up front so File mode lands on a populated Overview
+    // without a replay. (attachSource only registers onContext; it fires on
+    // start(), which we skip here.) Pressing Play resets — play() -> stop() when
+    // completed — and re-runs the replay from zero.
+    const ctx = result.context;
+    influence.setParticipants(ctx.participants);
+    topicsEngine.setTopics(ctx.topics);
+    conceptsEngine.setConcepts(ctx.concepts);
+
+    const ordered = [...result.tokens].sort((a, b) => a.startSec - b.startSec);
+    const river: RiverToken[] = [];
+    const pulse: PulseToken[] = [];
+    const fracture: FractureToken[] = [];
+    ordered.forEach(t => {
+      if (t.kind === 'river') { influence.ingest(t); river.push(t); }
+      else if (t.kind === 'pulse') { topicsEngine.ingest(t); pulse.push(t); }
+      else { conceptsEngine.ingest(t); fracture.push(t); }
+    });
+
     set({
       activeScenario: null,
       scenarioDescription: null,
+      participants: ctx.participants,
+      topics: ctx.topics,
+      concepts: ctx.concepts,
+      sessionDurationSec: ctx.sessionDurationSec,
       utterances: result.utterances,
-      viewMode: 'replay',
+      riverTokens: river,
+      pulseTokens: pulse,
+      fractureTokens: fracture,
+      participation: influence.snapshot(),
+      topicState: topicsEngine.snapshot(),
+      conceptsState: conceptsEngine.snapshot(),
+      completed: true,
+      elapsedSec: ctx.sessionDurationSec,
+      viewMode: 'overview',
       evidenceFor: null,
       reviewing: false,
       pendingFilename: null,
