@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { buildScenarioTranscript } from './buildTranscript';
+import { buildScenarioTranscript, buildFileTranscript } from './buildTranscript';
 import type { RiverToken, PulseToken, FractureToken, StreamToken } from '../sources/types';
 import type { Participant } from '../store/types';
+import type { Utterance } from '../intake/types';
 
 const people: Participant[] = [
   { id: 'A', name: 'Alex', color: '#111' },
@@ -45,5 +46,37 @@ describe('buildScenarioTranscript', () => {
   it('attaches synthetic evidence so the drawer is never blank', () => {
     const out = buildScenarioTranscript([river({ label: 'Opens', startSec: 0 })], people);
     expect(out[0].token!.evidence).toEqual({ sourceIndices: [], quote: 'Opens' });
+  });
+});
+
+const utt = (index: number, text: string, over: Partial<Utterance> = {}): Utterance =>
+  ({ index, speaker: 'Alex', text, ...over });
+
+describe('buildFileTranscript', () => {
+  it('maps utterances and resolves the citing token + current highlight', () => {
+    const utterances: Utterance[] = [
+      utt(0, 'hello', { startSec: 5 }),
+      utt(1, 'world', { startSec: 6 }),
+      utt(2, 'again', { startSec: 7 }),
+    ];
+    const tok: StreamToken = river({ id: 'r1', startSec: 6, evidence: { sourceIndices: [1], quote: 'world' } });
+    const out = buildFileTranscript(utterances, [tok], tok);
+    expect(out).toHaveLength(3);
+    expect(out[1]).toMatchObject({ text: 'world', speaker: 'Alex', timeSec: 6, cited: true });
+    expect(out[1].token).toBe(tok);
+    expect(out[0].token).toBeUndefined();
+    expect(out[0].cited).toBe(false);
+  });
+
+  it('marks nothing cited when there is no current token', () => {
+    const out = buildFileTranscript([utt(0, 'a', { startSec: 1 })], [], null);
+    expect(out[0].cited).toBe(false);
+    expect(out[0].token).toBeUndefined();
+  });
+
+  it('handles untimed utterances (no startSec)', () => {
+    const out = buildFileTranscript([utt(0, 'no time')], [], null);
+    expect(out[0].timeSec).toBeUndefined();
+    expect(out[0].text).toBe('no time');
   });
 });

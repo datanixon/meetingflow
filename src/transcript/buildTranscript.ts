@@ -1,5 +1,6 @@
 import type { StreamToken, RiverToken } from '../sources/types';
 import type { Participant } from '../store/types';
+import type { Utterance } from '../intake/types';
 
 export interface TranscriptEntry {
   key: string;           // stable React key
@@ -65,4 +66,29 @@ export function buildScenarioTranscript(
       token: withEvidence(token, text),
     };
   });
+}
+
+export function buildFileTranscript(
+  utterances: Utterance[],
+  tokens: StreamToken[],
+  currentToken: StreamToken | null,
+): TranscriptEntry[] {
+  // First token that cites each utterance index → click target for that line.
+  const citing = new Map<number, StreamToken>();
+  tokens.forEach(t => {
+    t.evidence?.sourceIndices.forEach(idx => {
+      if (!citing.has(idx)) citing.set(idx, t);
+    });
+  });
+
+  const currentCited = new Set(currentToken?.evidence?.sourceIndices ?? []);
+
+  return utterances.map(u => ({
+    key: `utt-${u.index}`,
+    timeSec: u.startSec,
+    speaker: u.speaker,
+    text: u.text,
+    token: citing.get(u.index),
+    cited: currentCited.has(u.index),
+  }));
 }
