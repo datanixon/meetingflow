@@ -142,39 +142,22 @@
 }
 
 /* ============================================================
-   Expose semantic tokens to Tailwind v4 utilities.
+   Base styles — kept in @layer base so Tailwind utilities
+   (px-*, gap-*, m*, …) always win over them. Tailwind v4's
+   preflight already resets margin/padding/box-sizing, so no
+   bare `*` reset here (an unlayered reset would override every
+   spacing utility).
    ============================================================ */
-@theme inline {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-border: var(--border);
-  --color-fg: var(--fg);
-  --color-fg-muted: var(--fg-muted);
-  --color-fg-subtle: var(--fg-subtle);
-  --color-fg-inverse: var(--fg-inverse);
-  --color-accent: var(--accent);
-  --color-accent-strong: var(--accent-strong);
-  --color-band: var(--band);
-  --color-band-fg: var(--band-fg);
-  --font-display: 'Newsreader', serif;
-  --font-body: 'DM Sans', sans-serif;
-}
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    min-width: 1024px;
+  }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--font-body);
-  overflow-x: hidden;
-  min-width: 1024px;
-}
-
-h1, h2, h3 {
-  font-family: var(--font-display);
+  h1, h2, h3 {
+    font-family: var(--font-display);
+  }
 }
