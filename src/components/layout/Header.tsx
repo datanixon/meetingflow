@@ -51,9 +51,10 @@ export function Header() {
 
   return (
     <header
-      className="flex items-center justify-between px-8 py-4 border-b"
+      className="border-b"
       style={{ borderColor: 'var(--border)' }}
     >
+      <div className="mx-auto w-full max-w-[1200px] flex items-center justify-between px-8 py-4">
       <div className="flex items-center gap-3">
         <HorizonMark />
         <div>
@@ -143,6 +144,7 @@ export function Header() {
             </svg>
           )}
         </button>
+      </div>
       </div>
     </header>
   );

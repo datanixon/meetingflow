@@ -39,7 +39,7 @@ export function RiverDeltaViz() {
 
   return (
     <div className="w-full">
-      <svg ref={svgRef} className="w-full" style={{ minHeight: 200 }} />
+      <svg ref={svgRef} className="w-full" style={{ minHeight: 200, maxHeight: '62vh', display: 'block' }} />
       <div
         ref={tooltipRef}
         className="h-[18px] text-[11px] font-medium px-1"
