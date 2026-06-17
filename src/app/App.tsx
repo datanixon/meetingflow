@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Header } from '../components/layout/Header';
 import { TabBar } from '../components/layout/TabBar';
-import { Sidebar } from '../components/layout/Sidebar';
+import { TranscriptPanel } from '../components/shared/TranscriptPanel';
 import { PlaybackControls } from '../components/shared/PlaybackControls';
 import { ScenarioSelector } from '../components/shared/ScenarioSelector';
 import { FilePicker } from '../components/shared/FilePicker';
@@ -125,10 +125,8 @@ export default function App() {
       <Header />
       <TabBar />
 
-      <div
-        className="px-8 py-3 flex items-center gap-4 flex-wrap"
-        style={{ borderBottom: '1px solid var(--border)' }}
-      >
+      <div style={{ borderBottom: '1px solid var(--border)' }}>
+      <div className="mx-auto w-full max-w-[1200px] px-8 py-3 flex items-center gap-4 flex-wrap">
         {mode === 'scenarios' && <ScenarioSelector />}
         {mode === 'file' && <TranscriptPicker />}
         {mode === 'live' && <FilePicker />}
@@ -152,9 +150,10 @@ export default function App() {
           <PlaybackControls />
         </div>
       </div>
+      </div>
 
       {scenarioTitle && (mode === 'scenarios' || mode === 'file') && (
-        <div className="px-8 pt-3">
+        <div className="mx-auto w-full max-w-[1200px] px-8 pt-3">
           <div
             className="rounded-lg px-4 py-3"
             style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
@@ -175,7 +174,7 @@ export default function App() {
         </div>
       )}
 
-      <div className="flex flex-1 px-8 py-3 gap-0 min-h-0">
+      <div className="mx-auto w-full max-w-[1200px] flex flex-1 px-8 py-3 gap-6 min-h-0">
         <div className="flex-1 min-w-0">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
@@ -189,9 +188,23 @@ export default function App() {
             </motion.div>
           </AnimatePresence>
         </div>
-        <Sidebar>
-          {renderSidebar()}
-        </Sidebar>
+        <aside className="w-[300px] flex-shrink-0 flex flex-col min-h-0 gap-4">
+          {viewMode === 'replay' && source && (
+            <div className="flex-1 min-h-0">
+              <TranscriptPanel />
+            </div>
+          )}
+          <div
+            className="flex-shrink-0"
+            style={
+              viewMode === 'replay' && source
+                ? { borderTop: '1px solid var(--border)', paddingTop: '0.75rem' }
+                : undefined
+            }
+          >
+            {renderSidebar()}
+          </div>
+        </aside>
       </div>
 
       <EvidenceDrawer />

@@ -5,3 +5,6 @@ dist
 
 # Playwright MCP smoke artifacts
 .playwright-mcp/
+
+# Brainstorming visual companion mockups
+.superpowers/

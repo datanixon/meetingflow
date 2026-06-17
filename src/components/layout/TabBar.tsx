@@ -18,7 +18,7 @@ export function TabBar() {
   const supported = source?.supportedKinds();
 
   return (
-    <nav className="flex gap-1 px-8 pt-2 pb-0">
+    <nav className="mx-auto w-full max-w-[1200px] flex gap-1 px-8 pt-2 pb-0">
       {tabs.map(tab => {
         const active = activeTab === tab.id;
         const locked = !!supported && !supported.includes(tab.id);
