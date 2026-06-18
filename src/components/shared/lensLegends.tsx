@@ -118,3 +118,19 @@ export const fractureLegend: LegendEntry[] = [
     label: 'bigger circle = more mentions',
   },
 ];
+
+// Heuristic (file) mode: same glyphs as riverLegend, but "build" is turn-adjacency,
+// so the wording is "replied after" rather than "builds on".
+const riverHeuristicLabels = [
+  'a contribution',
+  'others replied after it (bigger ring = more)',
+  'ignored — no one replied after',
+  'replied after an earlier point',
+  'redirect — changes direction',
+  'each row is one speaker',
+];
+
+export const riverLegendHeuristic: LegendEntry[] = riverLegend.map((e, i) => ({
+  glyph: e.glyph,
+  label: riverHeuristicLabels[i],
+}));

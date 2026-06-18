@@ -2,6 +2,7 @@ import * as d3 from 'd3';
 import type { Participant } from '../store/types';
 import type { RiverToken, ParticipationState } from '../sources/types';
 import { addGlowFilter } from './d3-shared';
+import { riverNodeTooltip } from './riverTooltip';
 
 const DIMS = {
   width: 720,
@@ -236,18 +237,19 @@ export function renderRiverDelta(
     node.on('mouseover', function () {
       d3.select(this).attr('r', r + 2);
       if (!tooltip) return;
-      let info: string;
+      let targetName: string | undefined;
       if (tok.type === 'build' && tok.target) {
         const tgt = tokenById.get(tok.target);
-        const tgtP = tgt ? pMap.get(tgt.speaker) : null;
-        info = `\u2192 builds on ${tgtP?.name || '?'}`;
-      } else if (tok.type === 'redirect') {
-        info = '\u21BA redirect';
-      } else {
-        info = '\u25CF new point';
+        targetName = tgt ? pMap.get(tgt.speaker)?.name : undefined;
       }
-      const orphanInfo = isOrphaned ? ' (no one built on this)' : '';
-      tooltip.onHover(`${p?.name}: "${tok.label ?? ''}" ${info}${orphanInfo}`);
+      tooltip.onHover(riverNodeTooltip({
+        speakerName: p?.name ?? tok.speaker,
+        label: tok.label ?? '',
+        type: tok.type,
+        targetName,
+        orphaned: isOrphaned,
+        heuristic: !!tok.degraded,
+      }));
     }).on('mouseout', function () {
       d3.select(this).attr('r', r);
       tooltip?.onLeave();

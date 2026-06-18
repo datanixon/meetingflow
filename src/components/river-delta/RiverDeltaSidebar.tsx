@@ -2,13 +2,15 @@ import { useMeetingStore } from '../../store/meetingStore';
 import { useThemeKey } from '../../store/themeStore';
 import { getPalette } from '../../viz/palettes';
 import { LegendKey } from '../shared/LegendKey';
-import { riverLegend } from '../shared/lensLegends';
+import { riverLegend, riverLegendHeuristic } from '../shared/lensLegends';
+import { DegradedBadge } from '../shared/DegradedBadge';
 
 export function RiverDeltaSidebar() {
   const participants = useMeetingStore(s => s.participants);
   const participation = useMeetingStore(s => s.participation);
   const themeKey = useThemeKey();
   const palette = getPalette(themeKey);
+  const heuristic = useMeetingStore(s => s.riverTokens.some(t => t.degraded));
 
   return (
     <div>
@@ -67,7 +69,10 @@ export function RiverDeltaSidebar() {
           </div>
         );
       })}
-      <LegendKey entries={riverLegend} />
+      <LegendKey
+        entries={heuristic ? riverLegendHeuristic : riverLegend}
+        badge={heuristic ? <DegradedBadge /> : undefined}
+      />
     </div>
   );
 }

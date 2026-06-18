@@ -50,6 +50,7 @@ export function extractRiver(
       endSec,
       isFinal: true,
       evidence: { sourceIndices: [u.index], quote: u.text },
+      degraded: true,
     };
   });
 
