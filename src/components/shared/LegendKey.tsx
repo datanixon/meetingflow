@@ -8,11 +8,14 @@ export interface LegendEntry {
 // A persistent "how to read this" key for a lens. Styled like the existing
 // sidebar sub-sections (top border + uppercase muted header); each row pairs a
 // small glyph with a plain-language label. Presentational only.
-export function LegendKey({ title = 'How to read this', entries }: { title?: string; entries: LegendEntry[] }) {
+export function LegendKey({ title = 'How to read this', entries, badge }: { title?: string; entries: LegendEntry[]; badge?: ReactNode }) {
   return (
     <div className="mt-4 pt-3 border-t" style={{ borderColor: 'var(--border)' }}>
-      <div className="text-[10px] uppercase tracking-wider font-semibold mb-2" style={{ color: 'var(--fg-muted)' }}>
-        {title}
+      <div className="flex items-center gap-2 mb-2">
+        <span className="text-[10px] uppercase tracking-wider font-semibold" style={{ color: 'var(--fg-muted)' }}>
+          {title}
+        </span>
+        {badge}
       </div>
       <div className="flex flex-col gap-2">
         {entries.map((e, i) => (
