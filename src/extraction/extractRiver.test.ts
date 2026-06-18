@@ -53,4 +53,10 @@ describe('extractRiver', () => {
     expect(tokens[0].endSec).toBe(2);
     expect(tokens[0].label).toBe('we should ship the feature');
   });
+
+  it('marks every token degraded (heuristic build typing)', () => {
+    const { tokens } = extractRiver(U);
+    expect(tokens.length).toBeGreaterThan(0);
+    expect(tokens.every(t => t.degraded === true)).toBe(true);
+  });
 });
