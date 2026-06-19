@@ -24,6 +24,7 @@ const participation: ParticipationState = {
   windowShare: {},
   dominantSpeaker: 'Alice',
   imbalance: 0.5,
+  relativeDominance: 0.5,
   imbalanceAboveThresholdSec: 40,
 };
 
@@ -35,6 +36,8 @@ const topicState: TopicState = {
   shares: { Roadmap: 0.8, Hiring: 0.2 },
   durations: { Roadmap: { firstSec: 0, lastSec: 200 }, Hiring: { firstSec: 50, lastSec: 60 } },
   driftScore: 1,
+  topicEntropy: 0,
+  topicDrift: 0,
   dominantTopic: 'Roadmap',
 };
 
@@ -147,8 +150,8 @@ describe('trustSummary', () => {
   ];
 
   it('grades a balanced, aligned meeting highly', () => {
-    const balanced: ParticipationState = { totalShare: { Alice: 0.5, Bob: 0.5 }, windowShare: {}, imbalance: 0.0, imbalanceAboveThresholdSec: 0 };
-    const stable: TopicState = { shares: { Roadmap: 0.5, Hiring: 0.5 }, durations: {}, driftScore: 0 };
+    const balanced: ParticipationState = { totalShare: { Alice: 0.5, Bob: 0.5 }, windowShare: {}, imbalance: 0.0, relativeDominance: 0, imbalanceAboveThresholdSec: 0 };
+    const stable: TopicState = { shares: { Roadmap: 0.5, Hiring: 0.5 }, durations: {}, driftScore: 0, topicEntropy: 0, topicDrift: 0 };
     const t = trustSummary(participants, balanced, topics, stable, healthyConcepts, { river, pulse, fracture: [] });
     expect(t.grade).toBe('A');
     expect(t.tone).toBe('healthy');
@@ -164,8 +167,8 @@ describe('trustSummary', () => {
   });
 
   it('counts every row as a flag and reports unlinked rows as dropped', () => {
-    const balanced: ParticipationState = { totalShare: { Alice: 0.5, Bob: 0.5 }, windowShare: {}, imbalance: 0, imbalanceAboveThresholdSec: 0 };
-    const stable: TopicState = { shares: { Roadmap: 0.5, Hiring: 0.5 }, durations: {}, driftScore: 0 };
+    const balanced: ParticipationState = { totalShare: { Alice: 0.5, Bob: 0.5 }, windowShare: {}, imbalance: 0, relativeDominance: 0, imbalanceAboveThresholdSec: 0 };
+    const stable: TopicState = { shares: { Roadmap: 0.5, Hiring: 0.5 }, durations: {}, driftScore: 0, topicEntropy: 0, topicDrift: 0 };
     // 2 speakers + 2 topics + 0 unresolved fractures, all evidence-linked.
     const linked = trustSummary(participants, balanced, topics, stable, healthyConcepts, { river, pulse, fracture: [] });
     expect(linked.flagCount).toBe(4);

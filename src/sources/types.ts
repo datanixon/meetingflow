@@ -80,6 +80,7 @@ export interface ParticipationState {
   windowShare: Record<string, number>;
   dominantSpeaker?: string;
   imbalance: number;
+  relativeDominance: number;
   imbalanceAboveThresholdSec: number;
 }
 
@@ -87,6 +88,8 @@ export interface TopicState {
   shares: Record<string, number>;
   durations: Record<string, { firstSec: number; lastSec: number }>;
   driftScore: number;
+  topicEntropy: number;
+  topicDrift: number;
   dominantTopic?: string;
   dominantSinceSec?: number;
 }

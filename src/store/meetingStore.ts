@@ -104,6 +104,7 @@ const emptyParticipation: ParticipationState = {
   totalShare: {},
   windowShare: {},
   imbalance: 0,
+  relativeDominance: 0,
   imbalanceAboveThresholdSec: 0,
 };
 
@@ -111,6 +112,8 @@ const emptyTopicState: TopicState = {
   shares: {},
   durations: {},
   driftScore: 0,
+  topicEntropy: 0,
+  topicDrift: 0,
 };
 
 const emptyConceptsState: ConceptsState = {

@@ -1,8 +1,7 @@
 import type { Participant } from '../store/types';
 import type { RiverToken, ParticipationState } from '../sources/types';
-
-const WINDOW_SEC = 120;
-const IMBALANCE_THRESHOLD = 0.65;
+import { WINDOW_SEC, DOMINANCE_FLOOR_ALERT } from './thresholds';
+import { relativeDominance } from './metrics';
 
 interface Entry {
   speaker: string;
@@ -41,8 +40,8 @@ export class StreamingInfluence {
   }
 
   private updateImbalance() {
-    const { imbalance } = this.computeShares();
-    if (imbalance >= IMBALANCE_THRESHOLD) {
+    const relDom = this.computeShares().relativeDominance;
+    if (relDom >= DOMINANCE_FLOOR_ALERT) {
       if (this.imbalanceFirstAboveSec === null) {
         this.imbalanceFirstAboveSec = this.lastSeenSec;
       }
@@ -87,22 +86,17 @@ export class StreamingInfluence {
     const dominantSpeaker = Object.entries(windowShare)
       .sort((a, b) => b[1] - a[1])[0]?.[0];
     const imbalance = dominantSpeaker ? windowShare[dominantSpeaker] : 0;
+    const relDom = relativeDominance(imbalance, this.participants.length);
 
-    return { totalShare, windowShare, dominantSpeaker, imbalance };
+    return { totalShare, windowShare, dominantSpeaker, imbalance, relativeDominance: relDom };
   }
 
   snapshot(): ParticipationState {
-    const { totalShare, windowShare, dominantSpeaker, imbalance } = this.computeShares();
+    const base = this.computeShares();
     const sustainedSec = this.imbalanceFirstAboveSec !== null
       ? Math.max(0, this.lastSeenSec - this.imbalanceFirstAboveSec)
       : 0;
-    return {
-      totalShare,
-      windowShare,
-      dominantSpeaker,
-      imbalance,
-      imbalanceAboveThresholdSec: sustainedSec,
-    };
+    return { ...base, imbalanceAboveThresholdSec: sustainedSec };
   }
 
   tokens(): RiverToken[] {
