@@ -111,7 +111,6 @@ const emptyParticipation: ParticipationState = {
 const emptyTopicState: TopicState = {
   shares: {},
   durations: {},
-  driftScore: 0,
   topicEntropy: 0,
   topicDrift: 0,
 };

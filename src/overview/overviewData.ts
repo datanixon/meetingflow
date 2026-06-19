@@ -3,6 +3,11 @@ import type {
   ParticipationState, TopicState, ConceptsState, ConceptSnapshot,
   StreamToken, RiverToken, PulseToken, FractureToken,
 } from '../sources/types';
+import {
+  DOMINANCE_FLOOR_VERDICT, DOMINANCE_FLOOR_HEAVY,
+  FLOOR_PENALTY_HEAVY, FLOOR_PENALTY_SOME, DRIFT_PENALTY, DRIFT_PENALTY_THRESHOLD,
+  GRADE_A, GRADE_B, GRADE_C,
+} from '../engine/thresholds';
 
 const pct = (share: number) => Math.round(share * 100);
 
@@ -20,9 +25,10 @@ export function floorLeaderboard(participants: Participant[], participation: Par
     .sort((a, b) => b.sharePct - a.sharePct);
 }
 
-// One-line floor verdict: names the dominant speaker when the floor is lopsided.
+// One-line floor verdict: names the dominant speaker when one speaker holds
+// meaningfully more than their fair share (relativeDominance, n-independent).
 export function imbalanceVerdict(participants: Participant[], participation: ParticipationState): string {
-  if (participation.imbalance < 0.34 || !participation.dominantSpeaker) {
+  if (participation.relativeDominance < DOMINANCE_FLOOR_VERDICT || !participation.dominantSpeaker) {
     return 'Floor was fairly balanced.';
   }
   const dom = participants.find(p => p.id === participation.dominantSpeaker);
@@ -48,9 +54,9 @@ export function topicAllocation(topics: Topic[], topicState: TopicState): TopicR
     .sort((a, b) => b.sharePct - a.sharePct);
 }
 
-// One-line topic verdict: flags fixation on the dominant topic when drift fired.
+// One-line topic verdict: flags fixation when one topic held dominant share.
 export function fixationVerdict(_topics: Topic[], topicState: TopicState): string {
-  if (topicState.driftScore === 0 || !topicState.dominantTopic) {
+  if (!topicState.dominantTopic) {
     return 'Attention stayed balanced across topics.';
   }
   return `Attention fixated on ${topicState.dominantTopic}.`;
@@ -102,21 +108,23 @@ export function trustSummary(
   const alignment = conceptsState.alignmentScore;
   const openFractures = fractures.length;
 
-  const floorPenalty = participation.imbalance > 0.5 ? 18 : participation.imbalance > 0.34 ? 10 : 0;
-  const driftPenalty = topicState.driftScore > 0 ? 10 : 0;
+  const relDom = participation.relativeDominance;
+  const floorPenalty = relDom > DOMINANCE_FLOOR_HEAVY ? FLOOR_PENALTY_HEAVY
+    : relDom > DOMINANCE_FLOOR_VERDICT ? FLOOR_PENALTY_SOME : 0;
+  const driftPenalty = topicState.topicDrift > DRIFT_PENALTY_THRESHOLD ? DRIFT_PENALTY : 0;
   const composite = Math.max(0, Math.min(100, alignment - floorPenalty - driftPenalty));
 
   const { grade, tone }: { grade: TrustGrade; tone: TrustTone } =
-    composite >= 85 ? { grade: 'A', tone: 'healthy' }
-    : composite >= 70 ? { grade: 'B', tone: 'healthy' }
-    : composite >= 50 ? { grade: 'C', tone: 'degraded' }
+    composite >= GRADE_A ? { grade: 'A', tone: 'healthy' }
+    : composite >= GRADE_B ? { grade: 'B', tone: 'healthy' }
+    : composite >= GRADE_C ? { grade: 'C', tone: 'degraded' }
     : { grade: 'D', tone: 'critical' };
 
   const dom = participants.find(p => p.id === participation.dominantSpeaker);
-  const floorPart = participation.imbalance > 0.34 && dom
+  const floorPart = relDom > DOMINANCE_FLOOR_VERDICT && dom
     ? `${dom.name} carried the floor`
     : 'the floor stayed balanced';
-  const topicPart = topicState.driftScore > 0 && topicState.dominantTopic
+  const topicPart = topicState.dominantTopic
     ? `attention fixated on ${topicState.dominantTopic}`
     : 'attention stayed spread';
   const alignPart = alignment >= 70

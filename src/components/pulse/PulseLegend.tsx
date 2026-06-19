@@ -4,15 +4,16 @@ import { getPalette } from '../../viz/palettes';
 import { DegradedBadge } from '../shared/DegradedBadge';
 import { LegendKey } from '../shared/LegendKey';
 import { pulseLegend } from '../shared/lensLegends';
+import { DRIFT_PENALTY_THRESHOLD } from '../../engine/thresholds';
 
-// Per-scenario attention flag, derived from the drift calculator.
-function attentionFlag(driftScore: number, dominantTopic?: string): {
+// Per-scenario attention flag: fixation when one topic held dominant share.
+function attentionFlag(dominantTopic?: string): {
   label: string;
   fg: string;
   bg: string;
   ring: string;
 } {
-  if (driftScore > 0 && dominantTopic) {
+  if (dominantTopic) {
     return {
       label: 'fixation',
       fg: 'var(--tl-status-degraded-fg)',
@@ -35,7 +36,7 @@ export function PulseLegend() {
   const themeKey = useThemeKey();
   const palette = getPalette(themeKey);
 
-  const flag = attentionFlag(topicState.driftScore, topicState.dominantTopic);
+  const flag = attentionFlag(topicState.dominantTopic);
 
   return (
     <div>
@@ -76,7 +77,7 @@ export function PulseLegend() {
           Drift
         </div>
         <div className="text-xs" style={{ color: 'var(--fg)' }}>
-          {topicState.driftScore === 0 ? 'Stable' : 'Drifted from opening topic'}
+          {topicState.topicDrift > DRIFT_PENALTY_THRESHOLD ? 'Drifted across the session' : 'Stable'}
         </div>
       </div>
       <LegendKey entries={pulseLegend} />

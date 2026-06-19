@@ -71,17 +71,9 @@ export class StreamingTopics {
       };
     });
 
-    let driftScore = 0;
-    if (this.tokenBuffer.length >= 2) {
-      const first = this.tokenBuffer[0].topic;
-      const last = this.tokenBuffer[this.tokenBuffer.length - 1].topic;
-      driftScore = first === last ? 0 : 1;
-    }
-
     return {
       shares,
       durations,
-      driftScore,
       topicEntropy: normalizedEntropy(Object.values(shares)),
       topicDrift: temporalTopicDrift(this.tokenBuffer),
       dominantTopic: this.dominantTopic,

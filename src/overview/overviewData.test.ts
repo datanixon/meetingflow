@@ -23,7 +23,7 @@ const participation: ParticipationState = {
   totalShare: { Alice: 0.75, Bob: 0.25 },
   windowShare: {},
   dominantSpeaker: 'Alice',
-  imbalance: 0.5,
+  imbalance: 0.75,
   relativeDominance: 0.5,
   imbalanceAboveThresholdSec: 40,
 };
@@ -35,9 +35,8 @@ const topics: Topic[] = [
 const topicState: TopicState = {
   shares: { Roadmap: 0.8, Hiring: 0.2 },
   durations: { Roadmap: { firstSec: 0, lastSec: 200 }, Hiring: { firstSec: 50, lastSec: 60 } },
-  driftScore: 1,
-  topicEntropy: 0,
-  topicDrift: 0,
+  topicEntropy: 0.72,
+  topicDrift: 0.6,
   dominantTopic: 'Roadmap',
 };
 
@@ -55,8 +54,8 @@ describe('imbalanceVerdict', () => {
     expect(imbalanceVerdict(participants, participation)).toMatch(/Alice/);
     expect(imbalanceVerdict(participants, participation)).toMatch(/75%/);
   });
-  it('reports a balanced floor when imbalance is low', () => {
-    const balanced = { ...participation, imbalance: 0.1, dominantSpeaker: undefined };
+  it('reports a balanced floor when dominance is low', () => {
+    const balanced = { ...participation, relativeDominance: 0.0, dominantSpeaker: undefined };
     expect(imbalanceVerdict(participants, balanced)).toMatch(/balanced/i);
   });
 });
@@ -74,8 +73,8 @@ describe('fixationVerdict', () => {
   it('flags fixation on the dominant topic when drift is present', () => {
     expect(fixationVerdict(topics, topicState)).toMatch(/Roadmap/);
   });
-  it('reports balanced attention when no drift', () => {
-    expect(fixationVerdict(topics, { ...topicState, driftScore: 0 })).toMatch(/balanced|stable/i);
+  it('reports balanced attention when no dominant topic', () => {
+    expect(fixationVerdict(topics, { ...topicState, dominantTopic: undefined })).toMatch(/balanced|stable/i);
   });
 });
 
@@ -150,8 +149,8 @@ describe('trustSummary', () => {
   ];
 
   it('grades a balanced, aligned meeting highly', () => {
-    const balanced: ParticipationState = { totalShare: { Alice: 0.5, Bob: 0.5 }, windowShare: {}, imbalance: 0.0, relativeDominance: 0, imbalanceAboveThresholdSec: 0 };
-    const stable: TopicState = { shares: { Roadmap: 0.5, Hiring: 0.5 }, durations: {}, driftScore: 0, topicEntropy: 0, topicDrift: 0 };
+    const balanced: ParticipationState = { totalShare: { Alice: 0.5, Bob: 0.5 }, windowShare: {}, imbalance: 0, relativeDominance: 0, imbalanceAboveThresholdSec: 0 };
+    const stable: TopicState = { shares: { Roadmap: 0.5, Hiring: 0.5 }, durations: {}, topicEntropy: 1, topicDrift: 0 };
     const t = trustSummary(participants, balanced, topics, stable, healthyConcepts, { river, pulse, fracture: [] });
     expect(t.grade).toBe('A');
     expect(t.tone).toBe('healthy');
@@ -168,7 +167,7 @@ describe('trustSummary', () => {
 
   it('counts every row as a flag and reports unlinked rows as dropped', () => {
     const balanced: ParticipationState = { totalShare: { Alice: 0.5, Bob: 0.5 }, windowShare: {}, imbalance: 0, relativeDominance: 0, imbalanceAboveThresholdSec: 0 };
-    const stable: TopicState = { shares: { Roadmap: 0.5, Hiring: 0.5 }, durations: {}, driftScore: 0, topicEntropy: 0, topicDrift: 0 };
+    const stable: TopicState = { shares: { Roadmap: 0.5, Hiring: 0.5 }, durations: {}, topicEntropy: 1, topicDrift: 0 };
     // 2 speakers + 2 topics + 0 unresolved fractures, all evidence-linked.
     const linked = trustSummary(participants, balanced, topics, stable, healthyConcepts, { river, pulse, fracture: [] });
     expect(linked.flagCount).toBe(4);
