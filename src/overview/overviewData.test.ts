@@ -58,6 +58,24 @@ describe('imbalanceVerdict', () => {
     const balanced = { ...participation, relativeDominance: 0.0, dominantSpeaker: undefined };
     expect(imbalanceVerdict(participants, balanced)).toMatch(/balanced/i);
   });
+  it('does not call a near-fair share "dominated" (n-independent bug fix)', () => {
+    // 3-person meeting: top speaker at 34% is ~fair share (33%). The OLD logic
+    // gated on `imbalance < 0.34`, so imbalance 0.34 wrongly read "dominated".
+    // The new logic reads relativeDominance (n-independent) → must be balanced.
+    const threePeople: Participant[] = [
+      ...participants,
+      { id: 'Carol', name: 'Carol', color: '#c' },
+    ];
+    const nearFair: ParticipationState = {
+      totalShare: { Alice: 0.34, Bob: 0.33, Carol: 0.33 },
+      windowShare: {},
+      dominantSpeaker: 'Alice',
+      imbalance: 0.34,
+      relativeDominance: 0.01,
+      imbalanceAboveThresholdSec: 0,
+    };
+    expect(imbalanceVerdict(threePeople, nearFair)).toMatch(/balanced/i);
+  });
 });
 
 describe('topicAllocation', () => {
