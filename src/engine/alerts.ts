@@ -1,5 +1,11 @@
 import type { ParticipationState, TopicState, ConceptsState } from '../sources/types';
 import type { TabId } from '../store/types';
+import {
+  SUSTAINED_IMBALANCE_SEC,
+  SUSTAINED_DOMINANT_TOPIC_SEC,
+  COOLDOWN_MS,
+  ALIGNMENT_ALERT_THRESHOLD,
+} from './thresholds';
 
 export type AlertKind = 'river' | 'pulse' | 'fracture';
 
@@ -10,10 +16,6 @@ export interface AlertFiring {
   lens: TabId;
   at: number;
 }
-
-const SUSTAINED_IMBALANCE_SEC = 30;
-const SUSTAINED_DOMINANT_TOPIC_SEC = 180;
-const COOLDOWN_MS = 60_000;
 
 export class AlertEngine {
   private lastFiredAt: Record<AlertKind, number> = {
@@ -64,7 +66,7 @@ export class AlertEngine {
   }
 
   evaluateFracture(state: ConceptsState): AlertFiring | null {
-    if (state.alignmentScore >= 40) return null;
+    if (state.alignmentScore >= ALIGNMENT_ALERT_THRESHOLD) return null;
     if (!this.canFire('fracture')) return null;
     this.markFired('fracture');
     return {
