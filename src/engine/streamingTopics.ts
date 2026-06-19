@@ -1,7 +1,7 @@
 import type { Topic } from '../store/types';
 import type { PulseToken, TopicState } from '../sources/types';
-
-const DOMINANT_THRESHOLD = 0.70;
+import { DOMINANCE_TOPIC } from './thresholds';
+import { normalizedEntropy, temporalTopicDrift, relativeDominance } from './metrics';
 
 export class StreamingTopics {
   private topics: Topic[] = [];
@@ -36,7 +36,7 @@ export class StreamingTopics {
 
     const shares = this.computeShares();
     const leader = Object.entries(shares).sort((a, b) => b[1] - a[1])[0];
-    if (leader && leader[1] >= DOMINANT_THRESHOLD) {
+    if (leader && relativeDominance(leader[1], this.topics.length) >= DOMINANCE_TOPIC) {
       if (this.dominantTopic !== leader[0]) {
         this.dominantTopic = leader[0];
         this.dominantSinceSec = this.latestSec;
@@ -71,17 +71,11 @@ export class StreamingTopics {
       };
     });
 
-    let driftScore = 0;
-    if (this.tokenBuffer.length >= 2) {
-      const first = this.tokenBuffer[0].topic;
-      const last = this.tokenBuffer[this.tokenBuffer.length - 1].topic;
-      driftScore = first === last ? 0 : 1;
-    }
-
     return {
       shares,
       durations,
-      driftScore,
+      topicEntropy: normalizedEntropy(Object.values(shares)),
+      topicDrift: temporalTopicDrift(this.tokenBuffer),
       dominantTopic: this.dominantTopic,
       dominantSinceSec: this.dominantSinceSec,
     };

@@ -1,16 +1,6 @@
 import type { Concept } from '../store/types';
 import type { FractureToken, ConceptsState, ConceptSnapshot } from '../sources/types';
-
-const ALIGNMENT_ALERT_THRESHOLD = 40;
-
-const STATE_WEIGHTS: Record<Concept['state'], number> = {
-  unified: 100,
-  resolved: 100,
-  merged: 75,
-  bridged: 50,
-  absorbed: 60,
-  fractured: 10,
-};
+import { ALIGNMENT_ALERT_THRESHOLD, STATE_WEIGHTS } from './thresholds';
 
 export class StreamingConcepts {
   private snapshots = new Map<string, ConceptSnapshot>();

@@ -23,7 +23,8 @@ const participation: ParticipationState = {
   totalShare: { Alice: 0.75, Bob: 0.25 },
   windowShare: {},
   dominantSpeaker: 'Alice',
-  imbalance: 0.5,
+  imbalance: 0.75,
+  relativeDominance: 0.5,
   imbalanceAboveThresholdSec: 40,
 };
 
@@ -34,7 +35,8 @@ const topics: Topic[] = [
 const topicState: TopicState = {
   shares: { Roadmap: 0.8, Hiring: 0.2 },
   durations: { Roadmap: { firstSec: 0, lastSec: 200 }, Hiring: { firstSec: 50, lastSec: 60 } },
-  driftScore: 1,
+  topicEntropy: 0.72,
+  topicDrift: 0.6,
   dominantTopic: 'Roadmap',
 };
 
@@ -52,9 +54,27 @@ describe('imbalanceVerdict', () => {
     expect(imbalanceVerdict(participants, participation)).toMatch(/Alice/);
     expect(imbalanceVerdict(participants, participation)).toMatch(/75%/);
   });
-  it('reports a balanced floor when imbalance is low', () => {
-    const balanced = { ...participation, imbalance: 0.1, dominantSpeaker: undefined };
+  it('reports a balanced floor when dominance is low', () => {
+    const balanced = { ...participation, relativeDominance: 0.0, dominantSpeaker: undefined };
     expect(imbalanceVerdict(participants, balanced)).toMatch(/balanced/i);
+  });
+  it('does not call a near-fair share "dominated" (n-independent bug fix)', () => {
+    // 3-person meeting: top speaker at 34% is ~fair share (33%). The OLD logic
+    // gated on `imbalance < 0.34`, so imbalance 0.34 wrongly read "dominated".
+    // The new logic reads relativeDominance (n-independent) → must be balanced.
+    const threePeople: Participant[] = [
+      ...participants,
+      { id: 'Carol', name: 'Carol', color: '#c' },
+    ];
+    const nearFair: ParticipationState = {
+      totalShare: { Alice: 0.34, Bob: 0.33, Carol: 0.33 },
+      windowShare: {},
+      dominantSpeaker: 'Alice',
+      imbalance: 0.34,
+      relativeDominance: 0.01,
+      imbalanceAboveThresholdSec: 0,
+    };
+    expect(imbalanceVerdict(threePeople, nearFair)).toMatch(/balanced/i);
   });
 });
 
@@ -71,8 +91,8 @@ describe('fixationVerdict', () => {
   it('flags fixation on the dominant topic when drift is present', () => {
     expect(fixationVerdict(topics, topicState)).toMatch(/Roadmap/);
   });
-  it('reports balanced attention when no drift', () => {
-    expect(fixationVerdict(topics, { ...topicState, driftScore: 0 })).toMatch(/balanced|stable/i);
+  it('reports balanced attention when no dominant topic', () => {
+    expect(fixationVerdict(topics, { ...topicState, dominantTopic: undefined })).toMatch(/balanced|stable/i);
   });
 });
 
@@ -147,8 +167,8 @@ describe('trustSummary', () => {
   ];
 
   it('grades a balanced, aligned meeting highly', () => {
-    const balanced: ParticipationState = { totalShare: { Alice: 0.5, Bob: 0.5 }, windowShare: {}, imbalance: 0.0, imbalanceAboveThresholdSec: 0 };
-    const stable: TopicState = { shares: { Roadmap: 0.5, Hiring: 0.5 }, durations: {}, driftScore: 0 };
+    const balanced: ParticipationState = { totalShare: { Alice: 0.5, Bob: 0.5 }, windowShare: {}, imbalance: 0, relativeDominance: 0, imbalanceAboveThresholdSec: 0 };
+    const stable: TopicState = { shares: { Roadmap: 0.5, Hiring: 0.5 }, durations: {}, topicEntropy: 1, topicDrift: 0 };
     const t = trustSummary(participants, balanced, topics, stable, healthyConcepts, { river, pulse, fracture: [] });
     expect(t.grade).toBe('A');
     expect(t.tone).toBe('healthy');
@@ -163,9 +183,17 @@ describe('trustSummary', () => {
     expect(t.verdict).toMatch(/Alice/);
   });
 
+  it('floor verdict stays balanced for a near-fair share even with a nominal dominant speaker', () => {
+    const nearFair: ParticipationState = { totalShare: { Alice: 0.34, Bob: 0.33 }, windowShare: {}, dominantSpeaker: 'Alice', imbalance: 0.34, relativeDominance: 0.05, imbalanceAboveThresholdSec: 0 };
+    const stable: TopicState = { shares: { Roadmap: 0.5, Hiring: 0.5 }, durations: {}, topicEntropy: 1, topicDrift: 0 };
+    const t = trustSummary(participants, nearFair, topics, stable, healthyConcepts, { river, pulse, fracture: [] });
+    expect(t.verdict).toMatch(/floor stayed balanced/i);
+    expect(t.verdict).not.toMatch(/carried the floor/i);
+  });
+
   it('counts every row as a flag and reports unlinked rows as dropped', () => {
-    const balanced: ParticipationState = { totalShare: { Alice: 0.5, Bob: 0.5 }, windowShare: {}, imbalance: 0, imbalanceAboveThresholdSec: 0 };
-    const stable: TopicState = { shares: { Roadmap: 0.5, Hiring: 0.5 }, durations: {}, driftScore: 0 };
+    const balanced: ParticipationState = { totalShare: { Alice: 0.5, Bob: 0.5 }, windowShare: {}, imbalance: 0, relativeDominance: 0, imbalanceAboveThresholdSec: 0 };
+    const stable: TopicState = { shares: { Roadmap: 0.5, Hiring: 0.5 }, durations: {}, topicEntropy: 1, topicDrift: 0 };
     // 2 speakers + 2 topics + 0 unresolved fractures, all evidence-linked.
     const linked = trustSummary(participants, balanced, topics, stable, healthyConcepts, { river, pulse, fracture: [] });
     expect(linked.flagCount).toBe(4);
