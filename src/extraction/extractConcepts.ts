@@ -2,6 +2,7 @@ import type { Concept } from '../store/types';
 import type { FractureToken } from '../sources/types';
 import type { Utterance } from '../intake/types';
 import { contentWords, cap } from './tokenize';
+import { hasDisagreementCue } from './disagreementCue';
 
 const MAX_CONCEPTS = 6;
 const COLS = 3;
@@ -55,7 +56,7 @@ export function extractConcepts(
       degraded: true,
     });
 
-    const second = mentions.find(u => u.speaker !== first.speaker);
+    const second = mentions.find(u => u.speaker !== first.speaker && hasDisagreementCue(u.text));
     if (second) {
       tokens.push({
         kind: 'fracture',
@@ -64,7 +65,7 @@ export function extractConcepts(
         fragments: [first.speaker, second.speaker],
         speaker: second.speaker,
         startSec: second.startSec ?? 0,
-        evidence: { sourceIndices: [first.index, second.index], quote: first.text },
+        evidence: { sourceIndices: [first.index, second.index], quote: second.text },
         degraded: true,
       });
     }
