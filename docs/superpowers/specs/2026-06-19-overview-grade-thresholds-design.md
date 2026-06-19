@@ -216,6 +216,7 @@ Import the relevant cutoffs/penalties from `thresholds.ts`.
 - Create: `src/engine/metrics.ts` (+ `src/engine/metrics.test.ts`).
 - Create: `src/engine/thresholds.ts`.
 - Modify: `src/sources/types.ts` (`ParticipationState.relativeDominance`; `TopicState`: −`driftScore`, +`topicEntropy`/`topicDrift`).
-- Modify: `src/engine/streamingInfluence.ts`, `src/engine/streamingTopics.ts`, `src/engine/streamingConcepts.ts`, `src/engine/alerts.ts` (import from `thresholds.ts`; normalized dominance; real drift).
+- Modify: `src/engine/streamingInfluence.ts`, `src/engine/streamingTopics.ts`, `src/engine/streamingConcepts.ts`, `src/engine/alerts.ts` (import from `thresholds.ts`; normalized dominance; real drift). `alerts.ts` also replaces a hard-coded `40` with `ALIGNMENT_ALERT_THRESHOLD`.
 - Modify: `src/overview/overviewData.ts` (+ rewritten `overviewData.test.ts`).
+- Modify: `src/store/meetingStore.ts` (`emptyParticipation`/`emptyTopicState` literals) and `src/components/pulse/PulseLegend.tsx` (also reads `driftScore`: its `attentionFlag` keys off `dominantTopic`, its "Drift" readout off `topicDrift`).
 - Verify no remaining `driftScore` references (grep) and no remaining inline copies of the moved constants.
