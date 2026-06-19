@@ -42,6 +42,9 @@ describe('jsDivergence', () => {
   it('returns 0 when one side is empty', () => {
     expect(jsDivergence({}, { a: 1 })).toBe(0);
   });
+  it('is 0 when both sides are empty', () => {
+    expect(jsDivergence({}, {})).toBe(0);
+  });
 });
 
 describe('relativeDominance', () => {
@@ -75,5 +78,8 @@ describe('temporalTopicDrift', () => {
     const d = temporalTopicDrift([tok('A', 0), tok('A', 1), tok('A', 9), tok('B', 10)]);
     expect(d).toBeGreaterThan(0);
     expect(d).toBeLessThan(1);
+  });
+  it('collapses to 0 when all tokens share one timestamp', () => {
+    expect(temporalTopicDrift([tok('A', 0), tok('B', 0)])).toBe(0);
   });
 });

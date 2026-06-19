@@ -183,6 +183,14 @@ describe('trustSummary', () => {
     expect(t.verdict).toMatch(/Alice/);
   });
 
+  it('floor verdict stays balanced for a near-fair share even with a nominal dominant speaker', () => {
+    const nearFair: ParticipationState = { totalShare: { Alice: 0.34, Bob: 0.33 }, windowShare: {}, dominantSpeaker: 'Alice', imbalance: 0.34, relativeDominance: 0.05, imbalanceAboveThresholdSec: 0 };
+    const stable: TopicState = { shares: { Roadmap: 0.5, Hiring: 0.5 }, durations: {}, topicEntropy: 1, topicDrift: 0 };
+    const t = trustSummary(participants, nearFair, topics, stable, healthyConcepts, { river, pulse, fracture: [] });
+    expect(t.verdict).toMatch(/floor stayed balanced/i);
+    expect(t.verdict).not.toMatch(/carried the floor/i);
+  });
+
   it('counts every row as a flag and reports unlinked rows as dropped', () => {
     const balanced: ParticipationState = { totalShare: { Alice: 0.5, Bob: 0.5 }, windowShare: {}, imbalance: 0, relativeDominance: 0, imbalanceAboveThresholdSec: 0 };
     const stable: TopicState = { shares: { Roadmap: 0.5, Hiring: 0.5 }, durations: {}, topicEntropy: 1, topicDrift: 0 };

@@ -9,7 +9,6 @@ export function normalizedEntropy(shares: number[]): number {
   const k = pos.length;
   if (k <= 1) return 0;
   const sum = pos.reduce((a, b) => a + b, 0);
-  if (sum === 0) return 0;
   const h = -pos.reduce((acc, s) => {
     const p = s / sum;
     return acc + p * Math.log2(p);
@@ -47,7 +46,9 @@ export function relativeDominance(topShare: number, n: number): number {
 // Temporal topic drift: split tokens at the time midpoint and compare each
 // half's topic-share distribution via JS divergence. In [0, 1]. The 2-way
 // split is the principled generalization of the old first-vs-last-token flip
-// — no arbitrary window count. Returns 0 with fewer than 2 tokens.
+// — no arbitrary window count. Returns 0 with fewer than 2 tokens, and also
+// collapses to 0 when all tokens share one timestamp (the split puts every
+// token in the second half, leaving the first half empty).
 export function temporalTopicDrift(
   tokens: { topic: string; startSec: number; weight: number }[],
 ): number {

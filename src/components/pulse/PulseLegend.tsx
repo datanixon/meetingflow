@@ -74,6 +74,14 @@ export function PulseLegend() {
       </div>
       <div className="mt-4 pt-3 border-t" style={{ borderColor: 'var(--border)' }}>
         <div className="text-[10px] uppercase tracking-wider font-semibold mb-1" style={{ color: 'var(--fg-muted)' }}>
+          Spread
+        </div>
+        <div className="text-xs" style={{ color: 'var(--fg)' }}>
+          {Math.round(topicState.topicEntropy * 100)}% even across topics
+        </div>
+      </div>
+      <div className="mt-4 pt-3 border-t" style={{ borderColor: 'var(--border)' }}>
+        <div className="text-[10px] uppercase tracking-wider font-semibold mb-1" style={{ color: 'var(--fg-muted)' }}>
           Drift
         </div>
         <div className="text-xs" style={{ color: 'var(--fg)' }}>
