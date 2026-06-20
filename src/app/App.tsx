@@ -124,7 +124,7 @@ export default function App() {
 
   if (aboutOpen) {
     return (
-      <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg)' }}>
+      <div className="h-screen overflow-hidden flex flex-col" style={{ background: 'var(--bg)' }}>
         <Header />
         <AboutPage />
       </div>
@@ -132,7 +132,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg)' }}>
+    <div className="h-screen overflow-hidden flex flex-col" style={{ background: 'var(--bg)' }}>
       <Header />
       <TabBar />
 
@@ -186,7 +186,7 @@ export default function App() {
       )}
 
       <div className="mx-auto w-full max-w-[1200px] flex flex-1 px-8 py-3 gap-6 min-h-0">
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 min-h-0 overflow-y-auto">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={activeTab}
@@ -201,12 +201,12 @@ export default function App() {
         </div>
         <aside className="w-[300px] flex-shrink-0 flex flex-col min-h-0 gap-4">
           {viewMode === 'replay' && source && (
-            <div className="flex-1 min-h-0">
+            <div className="flex-[2] min-h-0">
               <TranscriptPanel />
             </div>
           )}
           <div
-            className="flex-shrink-0"
+            className="flex-1 min-h-0 overflow-y-auto"
             style={
               viewMode === 'replay' && source
                 ? { borderTop: '1px solid var(--border)', paddingTop: '0.75rem' }
