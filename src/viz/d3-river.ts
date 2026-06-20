@@ -223,6 +223,12 @@ export function renderRiverDelta(
       .style('cursor', 'pointer');
 
     if (tok.type === 'redirect') {
+      nodeLayer.append('circle')
+        .attr('cx', cx)
+        .attr('cy', cy)
+        .attr('r', 5)
+        .attr('fill', isOrphaned ? (palette.dark ? '#5C6A60' : '#C9BEAE') : (p?.color || palette.muted))
+        .attr('pointer-events', 'none');
       nodeLayer.append('text')
         .attr('x', cx)
         .attr('y', cy + 1)
