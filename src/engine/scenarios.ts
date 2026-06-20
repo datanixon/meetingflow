@@ -3,14 +3,14 @@ import { riverPalette, pulsePalette } from '../viz/palettes';
 
 // --- River Delta Participants ---
 const riverParticipants: Participant[] = [
-  { id: 'A', name: 'Alex',   color: riverPalette.participants[0] },
-  { id: 'B', name: 'Blake',  color: riverPalette.participants[1] },
-  { id: 'C', name: 'Casey',  color: riverPalette.participants[2] },
-  { id: 'D', name: 'Dana',   color: riverPalette.participants[3] },
-  { id: 'E', name: 'Ellis',  color: riverPalette.participants[4] },
-  { id: 'F', name: 'Finley', color: riverPalette.participants[5] },
-  { id: 'G', name: 'Gray',   color: riverPalette.participants[6] },
-  { id: 'H', name: 'Harper', color: riverPalette.participants[7] },
+  { id: 'A', name: 'Alex',   color: riverPalette.participants[0], discipline: 'product' },
+  { id: 'B', name: 'Blake',  color: riverPalette.participants[1], discipline: 'engineering' },
+  { id: 'C', name: 'Casey',  color: riverPalette.participants[2], discipline: 'design' },
+  { id: 'D', name: 'Dana',   color: riverPalette.participants[3], discipline: 'product' },
+  { id: 'E', name: 'Ellis',  color: riverPalette.participants[4], discipline: 'engineering' },
+  { id: 'F', name: 'Finley', color: riverPalette.participants[5], discipline: 'design' },
+  { id: 'G', name: 'Gray',   color: riverPalette.participants[6], discipline: 'leadership' },
+  { id: 'H', name: 'Harper', color: riverPalette.participants[7], discipline: 'leadership' },
 ];
 
 // Helper to convert raw event arrays to typed RiverEvents with string IDs
@@ -449,12 +449,12 @@ export const fractureScenarios: Scenario[] = [
 // ============================================================
 
 const combinedParticipants: Participant[] = [
-  { id: 'A', name: 'Alex',  color: riverPalette.participants[0] },
-  { id: 'B', name: 'Blake', color: riverPalette.participants[1] },
-  { id: 'C', name: 'Casey', color: riverPalette.participants[2] },
-  { id: 'D', name: 'Dana',  color: riverPalette.participants[3] },
-  { id: 'E', name: 'Ellis', color: riverPalette.participants[4] },
-  { id: 'F', name: 'Finley', color: riverPalette.participants[5] },
+  { id: 'A', name: 'Alex',  color: riverPalette.participants[0], discipline: 'product' },
+  { id: 'B', name: 'Blake', color: riverPalette.participants[1], discipline: 'engineering' },
+  { id: 'C', name: 'Casey', color: riverPalette.participants[2], discipline: 'design' },
+  { id: 'D', name: 'Dana',  color: riverPalette.participants[3], discipline: 'product' },
+  { id: 'E', name: 'Ellis', color: riverPalette.participants[4], discipline: 'engineering' },
+  { id: 'F', name: 'Finley', color: riverPalette.participants[5], discipline: 'design' },
 ];
 
 const combinedTopics1 = makeTopics(['Roadmap', 'Tech Debt', 'Hiring', 'Metrics', 'Customer Feedback']);

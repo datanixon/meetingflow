@@ -6,6 +6,7 @@ import {
   representativeToken, trustSummary,
 } from '../../overview/overviewData';
 import { DegradedBadge } from '../shared/DegradedBadge';
+import { disciplineShares, disciplineLabel } from '../../overview/disciplines';
 
 function SectionHeader({ title, badge }: { title: string; badge?: boolean }) {
   return (
@@ -94,6 +95,15 @@ export function OverviewView() {
         <section>
           <SectionHeader title="Floor share" />
           <p className="text-[12px] mb-3" style={{ color: 'var(--fg-muted)' }}>{imbalanceVerdict(participants, participation)}</p>
+          {(() => {
+            const byFn = disciplineShares(participants, participation.totalShare);
+            if (!byFn.some(d => d.discipline !== 'untagged')) return null;
+            return (
+              <p className="text-[12px] mb-3" style={{ color: 'var(--fg-muted)' }}>
+                By function: {byFn.map(d => `${d.discipline === 'untagged' ? 'Untagged' : disciplineLabel(d.discipline)} ${d.pct}%`).join('  ·  ')}
+              </p>
+            );
+          })()}
           {leaderboard.map(row => (
             <button key={row.id} className={rowClass} onClick={() => open(representativeToken({ kind: 'river', speaker: row.id }, tokens))}>
               <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: row.color }} />

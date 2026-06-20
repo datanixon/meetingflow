@@ -263,6 +263,9 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
     // start(), which we skip here.) Pressing Play resets — play() -> stop() when
     // completed — and re-runs the replay from zero.
     const ctx = result.context;
+    if (plan?.disciplines) {
+      ctx.participants = ctx.participants.map(p => ({ ...p, discipline: plan.disciplines![p.name] }));
+    }
     influence.setParticipants(ctx.participants);
     topicsEngine.setTopics(ctx.topics);
     conceptsEngine.setConcepts(ctx.concepts);
