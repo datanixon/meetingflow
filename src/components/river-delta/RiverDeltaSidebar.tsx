@@ -5,6 +5,7 @@ import { LegendKey } from '../shared/LegendKey';
 import { riverLegend, riverLegendHeuristic } from '../shared/lensLegends';
 import { DegradedBadge } from '../shared/DegradedBadge';
 import { symbolPath } from '../../viz/encodings';
+import { disciplineShares, disciplineLabel } from '../../overview/disciplines';
 
 export function RiverDeltaSidebar() {
   const participants = useMeetingStore(s => s.participants);
@@ -69,6 +70,20 @@ export function RiverDeltaSidebar() {
           </div>
         );
       })}
+      {(() => {
+        const byFn = disciplineShares(participants, participation.totalShare);
+        if (!byFn.some(d => d.discipline !== 'untagged')) return null;
+        return (
+          <div className="mt-4 pt-3 border-t" style={{ borderColor: 'var(--border)' }}>
+            <div className="text-[10px] uppercase tracking-wider font-semibold mb-1.5" style={{ color: 'var(--fg-muted)' }}>
+              Floor by function
+            </div>
+            <div className="text-xs" style={{ color: 'var(--fg)' }}>
+              {byFn.map(d => `${d.discipline === 'untagged' ? 'Untagged' : disciplineLabel(d.discipline)} ${d.pct}%`).join('  ·  ')}
+            </div>
+          </div>
+        );
+      })()}
       <LegendKey
         entries={heuristic ? riverLegendHeuristic : riverLegend}
         badge={heuristic ? <DegradedBadge /> : undefined}

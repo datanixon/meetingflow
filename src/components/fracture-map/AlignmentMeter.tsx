@@ -4,11 +4,14 @@ import { getPalette } from '../../viz/palettes';
 import { DegradedBadge } from '../shared/DegradedBadge';
 import { LegendKey } from '../shared/LegendKey';
 import { fractureLegend } from '../shared/lensLegends';
+import { conceptDisciplines, disciplineLabel } from '../../overview/disciplines';
 
 export function AlignmentMeter() {
   const conceptsState = useMeetingStore(s => s.conceptsState);
   const { snapshots, alignmentScore } = conceptsState;
   const degraded = useMeetingStore(s => s.fractureTokens.some(t => t.degraded));
+  const participants = useMeetingStore(s => s.participants);
+  const anyTagged = participants.some(p => p.discipline);
   const themeKey = useThemeKey();
   const states = getPalette(themeKey).states;
 
@@ -74,14 +77,24 @@ export function AlignmentMeter() {
         </div>
         {snapshots.map(c => {
           const stateColor = states[c.state as keyof typeof states]?.stroke ?? 'var(--fg-muted)';
+          const split = c.state === 'fractured' && anyTagged ? conceptDisciplines(c.fragments, participants) : null;
           return (
-            <div key={c.id} className="flex items-center gap-2 mb-1.5">
-              <div className="w-1.5 h-1.5 rounded-full" style={{ background: stateColor }} />
-              <span className="text-xs flex-1" style={{ color: 'var(--fg)' }}>{c.label}</span>
-              {c.fragments.length > 0 && (
-                <span className="text-[9px]" style={{ color: 'var(--fg-muted)' }}>
-                  {c.fragments.length} frags
-                </span>
+            <div key={c.id} className="mb-1.5">
+              <div className="flex items-center gap-2">
+                <div className="w-1.5 h-1.5 rounded-full" style={{ background: stateColor }} />
+                <span className="text-xs flex-1" style={{ color: 'var(--fg)' }}>{c.label}</span>
+                {!split && c.fragments.length > 0 && (
+                  <span className="text-[9px]" style={{ color: 'var(--fg-muted)' }}>
+                    {c.fragments.length} frags
+                  </span>
+                )}
+              </div>
+              {split && split.length > 0 && (
+                <div className="text-[10px] mt-0.5 pl-3.5" style={{ color: 'var(--fg-muted)' }}>
+                  {split
+                    .map(d => `${d.discipline === 'untagged' ? 'untagged' : disciplineLabel(d.discipline).toLowerCase()} (${d.names.join(', ')})`)
+                    .join('  ·  ')}
+                </div>
               )}
             </div>
           );
