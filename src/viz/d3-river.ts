@@ -3,6 +3,7 @@ import type { Participant } from '../store/types';
 import type { RiverToken, ParticipationState } from '../sources/types';
 import { addGlowFilter } from './d3-shared';
 import { riverNodeTooltip } from './riverTooltip';
+import { symbolPath } from './encodings';
 
 const DIMS = {
   width: 720,
@@ -88,6 +89,7 @@ export function renderRiverDelta(
     .padding(0.15);
 
   const pMap = new Map(participants.map(p => [p.id, p]));
+  const speakerIndex = new Map(participants.map((p, i) => [p.id, i]));
   const { referenceCount, orphaned } = computeStats(tokens);
   const tokenById = new Map<string, RiverToken>();
   tokens.forEach(t => { if (t.id) tokenById.set(t.id, t); });
@@ -211,10 +213,9 @@ export function renderRiverDelta(
     }
 
     const r = tok.type === 'redirect' ? 7 : (refCount > 0 ? 5 + refCount : 4.5);
-    const node = nodeLayer.append('circle')
-      .attr('cx', cx)
-      .attr('cy', cy)
-      .attr('r', r)
+    const node = nodeLayer.append('path')
+      .attr('d', symbolPath(speakerIndex.get(tok.speaker) ?? 0, Math.PI * r * r))
+      .attr('transform', `translate(${cx},${cy})`)
       .attr('fill', isOrphaned ? (palette.dark ? '#5C6A60' : '#C9BEAE') : (p?.color || palette.muted))
       .attr('stroke', isOrphaned ? palette.muted : 'none')
       .attr('stroke-width', isOrphaned ? 1 : 0)
@@ -235,7 +236,7 @@ export function renderRiverDelta(
     }
 
     node.on('mouseover', function () {
-      d3.select(this).attr('r', r + 2);
+      d3.select(this).attr('transform', `translate(${cx},${cy}) scale(1.25)`);
       if (!tooltip) return;
       let targetName: string | undefined;
       if (tok.type === 'build' && tok.target) {
@@ -251,7 +252,7 @@ export function renderRiverDelta(
         heuristic: !!tok.degraded,
       }));
     }).on('mouseout', function () {
-      d3.select(this).attr('r', r);
+      d3.select(this).attr('transform', `translate(${cx},${cy})`);
       tooltip?.onLeave();
     });
   });
