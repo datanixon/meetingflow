@@ -1,5 +1,7 @@
 import * as d3 from 'd3';
 import type { PulseToken } from '../sources/types';
+import { appendPattern } from './d3-shared';
+import { seriesPattern, labelInk } from './encodings';
 
 const DIMS = {
   width: 700,
@@ -65,6 +67,12 @@ export function renderPulseStream(
 
   svg.selectAll('*').remove();
 
+  const defs = svg.append('defs');
+  topicKeys.forEach((key, i) => {
+    const color = topicColors[key] || palette.muted;
+    appendPattern(defs, { id: `pulse-pattern-${i}`, kind: seriesPattern(i), color, ink: labelInk(color) });
+  });
+
   const g = svg.append('g').attr('transform', `translate(${DIMS.margin.left},${DIMS.margin.top})`);
   const streamLayer = g.append('g');
   const markerLayer = g.append('g');
@@ -105,7 +113,7 @@ export function renderPulseStream(
     .join('path')
     .attr('class', 'stream')
     .attr('d', area)
-    .attr('fill', d => topicColors[d.key] || palette.muted)
+    .attr('fill', d => `url(#pulse-pattern-${topicKeys.indexOf(d.key)})`)
     .attr('opacity', 0.75)
     .style('cursor', 'pointer')
     .on('mouseover', function (_event, d) {
@@ -116,6 +124,33 @@ export function renderPulseStream(
       d3.select(this).attr('opacity', 0.75);
       tooltip?.onLeave();
     });
+
+  stacked.forEach(layer => {
+    const color = topicColors[layer.key] || palette.muted;
+    let best = layer[0];
+    let bestThick = -1;
+    layer.forEach(pt => {
+      const thick = pt[1] - pt[0];
+      if (thick > bestThick) { bestThick = thick; best = pt; }
+    });
+    const thickPx = yScale(best[0]) - yScale(best[1]); // band height at the thickest x
+    if (thickPx < 14) return; // too thin — rely on the legend
+    const ink = labelInk(color);
+    streamLayer.append('text')
+      .attr('x', xScale(best.data.t))
+      .attr('y', (yScale(best[0]) + yScale(best[1])) / 2)
+      .attr('text-anchor', 'middle')
+      .attr('dominant-baseline', 'middle')
+      .attr('fill', ink)
+      .attr('stroke', ink === '#000000' ? '#ffffff' : '#000000')
+      .attr('stroke-width', 2)
+      .attr('paint-order', 'stroke')
+      .attr('font-size', '11px')
+      .attr('font-weight', '600')
+      .attr('font-family', "'DM Sans', sans-serif")
+      .attr('pointer-events', 'none')
+      .text(layer.key);
+  });
 
   axisGroup.append('line')
     .attr('x1', 0).attr('x2', iw)
