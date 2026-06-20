@@ -12,6 +12,7 @@ import { ToastStack } from '../components/shared/Toast';
 import { EvidenceDrawer } from '../components/shared/EvidenceDrawer';
 import { OverviewView } from '../components/overview/OverviewView';
 import { SpeakerReview } from '../components/shared/SpeakerReview';
+import { AboutPage } from '../components/about/AboutPage';
 import { RiverDeltaViz } from '../components/river-delta/RiverDeltaViz';
 import { RiverDeltaSidebar } from '../components/river-delta/RiverDeltaSidebar';
 import { PulseViz } from '../components/pulse/PulseViz';
@@ -34,6 +35,7 @@ export default function App() {
   const reviewing = useMeetingStore(s => s.reviewing);
   const pendingFilename = useMeetingStore(s => s.pendingFilename);
   const setScenarios = useMeetingStore(s => s.setScenarios);
+  const aboutOpen = useMeetingStore(s => s.aboutOpen);
 
   useEffect(() => {
     setScenarios(allScenarios);
@@ -119,6 +121,15 @@ export default function App() {
       default: return null;
     }
   };
+
+  if (aboutOpen) {
+    return (
+      <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg)' }}>
+        <Header />
+        <AboutPage />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg)' }}>

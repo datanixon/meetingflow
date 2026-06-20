@@ -37,6 +37,7 @@ export function Header() {
   const source = useMeetingStore(s => s.source);
   const scenarioTitle = useMeetingStore(s => s.scenarioTitle);
   const loadedFilename = useMeetingStore(s => s.loadedFilename);
+  const setAboutOpen = useMeetingStore(s => s.setAboutOpen);
 
   const brand = useThemeStore(s => s.brand);
   const themeMode = useThemeStore(s => s.mode);
@@ -77,6 +78,13 @@ export function Header() {
       </div>
 
       <div className="flex items-center gap-4">
+        <button
+          onClick={() => setAboutOpen(true)}
+          className="text-xs font-medium transition-colors"
+          style={{ color: 'var(--fg-muted)' }}
+        >
+          How I built this
+        </button>
         {source && (
           <span className="text-xs font-mono" style={{ color: 'var(--fg-muted)' }} title="Replay position">
             {mm}:{ss}
