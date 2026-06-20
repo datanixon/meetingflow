@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMeetingStore } from '../../store/meetingStore';
 import type { SpeakerGroup, NormalizationPlan } from '../../intake/types';
+import type { Discipline } from '../../store/types';
 
 interface EditGroup {
   id: number;
@@ -8,6 +9,7 @@ interface EditGroup {
   members: string[];
   excluded: boolean;
   selected: boolean;
+  discipline?: Discipline;
 }
 
 function toEditGroups(groups: SpeakerGroup[]): EditGroup[] {
@@ -17,11 +19,15 @@ function toEditGroups(groups: SpeakerGroup[]): EditGroup[] {
 function derivePlan(groups: EditGroup[]): NormalizationPlan {
   const canonicalOf: Record<string, string> = {};
   const excluded: string[] = [];
+  const disciplines: Record<string, Discipline> = {};
   for (const g of groups) {
     if (g.excluded) excluded.push(...g.members);
-    else for (const m of g.members) canonicalOf[m] = g.canonical;
+    else {
+      for (const m of g.members) canonicalOf[m] = g.canonical;
+      if (g.discipline) disciplines[g.canonical] = g.discipline;
+    }
   }
-  return { canonicalOf, excluded };
+  return { canonicalOf, excluded, disciplines };
 }
 
 // Pre-extraction review: merge duplicate speaker labels, rename the canonical,
@@ -107,6 +113,19 @@ export function SpeakerReview() {
                 </button>
               ))}
             </div>
+            <select
+              value={g.discipline ?? ''}
+              onChange={e => update(g.id, { discipline: (e.target.value || undefined) as Discipline | undefined })}
+              disabled={g.excluded}
+              className="text-[11px] rounded px-1 py-1 bg-transparent outline-none border"
+              style={{ color: 'var(--fg-muted)', borderColor: 'var(--border)' }}
+            >
+              <option value="">— function</option>
+              <option value="product">Product</option>
+              <option value="engineering">Engineering</option>
+              <option value="design">Design</option>
+              <option value="leadership">Leadership</option>
+            </select>
             <button
               onClick={() => update(g.id, { excluded: !g.excluded })}
               className="text-[11px] px-2 py-1 rounded"
