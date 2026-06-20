@@ -77,7 +77,8 @@ export function AlignmentMeter() {
         </div>
         {snapshots.map(c => {
           const stateColor = states[c.state as keyof typeof states]?.stroke ?? 'var(--fg-muted)';
-          const split = c.state === 'fractured' && anyTagged ? conceptDisciplines(c.fragments, participants) : null;
+          const rawSplit = c.state === 'fractured' && anyTagged ? conceptDisciplines(c.fragments, participants) : null;
+          const split = rawSplit && rawSplit.some(d => d.discipline !== 'untagged') ? rawSplit : null;
           return (
             <div key={c.id} className="mb-1.5">
               <div className="flex items-center gap-2">
