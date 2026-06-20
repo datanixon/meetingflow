@@ -1,8 +1,11 @@
+export type Discipline = 'product' | 'engineering' | 'design' | 'leadership';
+
 export interface Participant {
   id: string;
   name: string;
   color: string;
   role?: string;
+  discipline?: Discipline;
 }
 
 export interface BaseEvent {

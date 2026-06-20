@@ -1,3 +1,5 @@
+import type { Discipline } from '../store/types';
+
 export interface Utterance {
   index: number;
   speaker: string;
@@ -24,4 +26,5 @@ export interface SpeakerGroup {
 export interface NormalizationPlan {
   canonicalOf: Record<string, string>;
   excluded: string[];
+  disciplines?: Record<string, Discipline>;
 }
