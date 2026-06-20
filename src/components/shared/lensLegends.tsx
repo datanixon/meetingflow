@@ -74,7 +74,7 @@ export const pulseLegend: LegendEntry[] = [
         <rect x="3" y="10" width="5" height="5" rx="1" fill={M} fillOpacity="0.4" />
       </svg>
     ),
-    label: 'each colour is a topic (see Topics above)',
+    label: 'each topic has its own colour + texture',
   },
 ];
 

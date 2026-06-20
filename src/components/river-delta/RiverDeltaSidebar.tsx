@@ -4,6 +4,7 @@ import { getPalette } from '../../viz/palettes';
 import { LegendKey } from '../shared/LegendKey';
 import { riverLegend, riverLegendHeuristic } from '../shared/lensLegends';
 import { DegradedBadge } from '../shared/DegradedBadge';
+import { symbolPath } from '../../viz/encodings';
 
 export function RiverDeltaSidebar() {
   const participants = useMeetingStore(s => s.participants);
@@ -42,10 +43,9 @@ export function RiverDeltaSidebar() {
             : 'var(--fg-subtle)';
         return (
           <div key={p.id} className="flex items-center gap-2 mb-2.5">
-            <div
-              className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-              style={{ background: color }}
-            />
+            <svg width={12} height={12} className="flex-shrink-0">
+              <path d={symbolPath(i, 64)} transform="translate(6,6)" fill={color} />
+            </svg>
             <div className="text-xs w-14 flex-shrink-0" style={{ color: 'var(--fg)' }}>
               {p.name}
             </div>

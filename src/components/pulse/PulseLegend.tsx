@@ -5,6 +5,8 @@ import { DegradedBadge } from '../shared/DegradedBadge';
 import { LegendKey } from '../shared/LegendKey';
 import { pulseLegend } from '../shared/lensLegends';
 import { DRIFT_PENALTY_THRESHOLD } from '../../engine/thresholds';
+import { PatternSwatch } from '../shared/PatternSwatch';
+import { seriesPattern } from '../../viz/encodings';
 
 // Per-scenario attention flag: fixation when one topic held dominant share.
 function attentionFlag(dominantTopic?: string): {
@@ -60,10 +62,7 @@ export function PulseLegend() {
           const color = palette.series[i % palette.series.length];
           return (
             <div key={t.id} className="flex items-center gap-2">
-              <div
-                className="w-3 h-3 rounded-sm flex-shrink-0"
-                style={{ background: color }}
-              />
+              <PatternSwatch kind={seriesPattern(i)} color={color} />
               <span className="text-xs flex-1" style={{ color: 'var(--fg)' }}>{t.label}</span>
               <span className="text-xs font-mono" style={{ color: 'var(--fg-muted)' }}>
                 {share}%

@@ -54,7 +54,7 @@ const THEMES: Record<ThemeName, ThemeBase> = {
 };
 
 // Categorical speaker/topic series — varies by light/dark only, not brand.
-const LIGHT_SERIES = ['#3F6E50', '#B8935A', '#2C5775', '#6E8C7A', '#8A5A1F', '#9C6B4A', '#5A7A3E', '#46627B'];
+const LIGHT_SERIES = ['#3F6E50', '#A07F4E', '#2C5775', '#6D8B79', '#8A5A1F', '#9C6B4A', '#5A7A3E', '#46627B'];
 const DARK_SERIES  = ['#8FAE97', '#C9A877', '#9DC0D8', '#A9C3B0', '#E0B877', '#D8A488', '#B6C98A', '#92AEC8'];
 
 // Fracture concept-state colors. fractured → critical, bridged/resolved → gold,
@@ -62,9 +62,9 @@ const DARK_SERIES  = ['#8FAE97', '#C9A877', '#9DC0D8', '#A9C3B0', '#E0B877', '#D
 const STATE_LIGHT: StateColorMap = {
   unified:   { fill: '#3F6E5022', stroke: '#3F6E50', label: 'Unified' },
   fractured: { fill: '#8C2E2A22', stroke: '#8C2E2A', label: 'Fractured' },
-  bridged:   { fill: '#B8935A33', stroke: '#B8935A', label: 'Bridged' },
+  bridged:   { fill: '#B8935A33', stroke: '#A07F4E', label: 'Bridged' },
   merged:    { fill: '#2D504033', stroke: '#2D5040', label: 'Merged' },
-  resolved:  { fill: '#B8935A44', stroke: '#B8935A', label: 'Resolved' },
+  resolved:  { fill: '#B8935A44', stroke: '#A07F4E', label: 'Resolved' },
   absorbed:  { fill: '#8A796833', stroke: '#8A7968', label: 'Absorbed' },
 };
 const STATE_DARK: StateColorMap = {
