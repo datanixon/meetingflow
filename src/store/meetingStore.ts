@@ -59,6 +59,7 @@ interface MeetingStore {
   // Trust UI
   utterances: Utterance[];
   viewMode: 'replay' | 'overview';
+  aboutOpen: boolean;
   evidenceFor: StreamToken | null;
 
   // Speaker review
@@ -85,6 +86,7 @@ interface MeetingStore {
   setMode: (mode: SourceMode) => void;
   setActiveTab: (tab: TabId) => void;
   setViewMode: (mode: 'replay' | 'overview') => void;
+  setAboutOpen: (open: boolean) => void;
   showEvidence: (token: StreamToken) => void;
   hideEvidence: () => void;
   setScenarios: (scenarios: Scenario[]) => void;
@@ -143,6 +145,7 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
 
   utterances: [],
   viewMode: 'replay',
+  aboutOpen: false,
   evidenceFor: null,
 
   reviewing: false,
@@ -199,6 +202,8 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
   setActiveTab: (tab) => set({ activeTab: tab }),
 
   setViewMode: (mode) => set({ viewMode: mode }),
+
+  setAboutOpen: (open) => set({ aboutOpen: open }),
 
   showEvidence: (token) => set({ evidenceFor: token }),
 
