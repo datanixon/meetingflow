@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "server": "tsx server/index.ts",
+    "server": "tsx --env-file=.env.local server/index.ts",
     "typecheck:server": "tsc -p server/tsconfig.json"
   },
   "dependencies": {

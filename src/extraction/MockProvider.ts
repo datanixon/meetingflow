@@ -21,14 +21,14 @@ export class MockProvider implements ExtractionProvider {
       const startSec = u.startSec ?? 0;
 
       if (kinds.includes('pulse')) {
-        tokens.push({ kind: 'pulse', topic: concept, weight: 1, startSec, evidence: { sourceIndices: [u.index], quote: u.text } });
+        tokens.push({ kind: 'pulse', topic: concept, weight: 1, startSec, degraded: true, evidence: { sourceIndices: [u.index], quote: u.text } });
       }
 
       if (kinds.includes('fracture')) {
         const prev = firstByConcept.get(concept);
         if (prev === undefined) {
           firstByConcept.set(concept, { speaker: u.speaker, index: u.index });
-          tokens.push({ kind: 'fracture', concept, action: 'use', speaker: u.speaker, startSec, evidence: { sourceIndices: [u.index], quote: u.text } });
+          tokens.push({ kind: 'fracture', concept, action: 'use', speaker: u.speaker, startSec, degraded: true, evidence: { sourceIndices: [u.index], quote: u.text } });
         } else if (prev.speaker !== u.speaker) {
           tokens.push({
             kind: 'fracture',
@@ -37,6 +37,7 @@ export class MockProvider implements ExtractionProvider {
             fragments: [prev.speaker, u.speaker],
             speaker: u.speaker,
             startSec,
+            degraded: true,
             evidence: { sourceIndices: [prev.index, u.index], quote: u.text },
           });
         }

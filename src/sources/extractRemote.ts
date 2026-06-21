@@ -43,8 +43,15 @@ export async function extractRemote(
 
   const result = data.result;
   result.context.scenarioTitle = filename;
-  result.context.scenarioInsight = result.tokens.some(t => t.degraded)
+  // River is *always* heuristic (server-side) so its degraded flag is not a
+  // signal about the LLM — only Pulse/Fracture degradation means the provider
+  // fell back (mock / no key). Checking all tokens would always read heuristic.
+  const pulseFractureDegraded = result.tokens.some(
+    t => (t.kind === 'pulse' || t.kind === 'fracture') && t.degraded,
+  );
+  result.context.scenarioInsight = pulseFractureDegraded
     ? 'Server extraction — heuristic Pulse/Fracture (no LLM key configured).'
     : 'Server extraction — LLM-grade Pulse/Fracture.';
+  result.context.extractionKind = pulseFractureDegraded ? 'heuristic' : 'llm';
   return result;
 }

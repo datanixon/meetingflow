@@ -14,27 +14,27 @@ export function TabBar() {
   const fracturedCount = useMeetingStore(s => s.conceptsState.fracturedCount);
 
   // A source advertises which lenses it can populate (Live = River only,
-  // some scenarios are single-lens). Tabs it doesn't support are locked.
+  // some scenarios are single-lens). Tabs it doesn't support stay clickable
+  // but are dimmed — selecting one shows an empty-state panel explaining why.
   const supported = source?.supportedKinds();
 
   return (
     <nav className="mx-auto w-full max-w-[1200px] flex gap-1 px-8 pt-2 pb-0">
       {tabs.map(tab => {
         const active = activeTab === tab.id;
-        const locked = !!supported && !supported.includes(tab.id);
+        const noData = !!supported && !supported.includes(tab.id);
         const showBadge = tab.id === 'fracture' && fracturedCount > 0;
         return (
           <button
             key={tab.id}
-            onClick={() => { if (!locked) setActiveTab(tab.id); }}
-            disabled={locked}
-            title={locked ? 'Not available for this source' : undefined}
+            onClick={() => setActiveTab(tab.id)}
+            title={noData ? 'No data for this source — opens an empty view' : undefined}
             className="px-4 py-2 text-sm font-medium rounded-t-md transition-colors flex items-center gap-2"
             style={{
               background: active ? 'var(--surface)' : 'transparent',
               color: active ? 'var(--fg)' : 'var(--fg-muted)',
-              opacity: locked ? 0.4 : 1,
-              cursor: locked ? 'not-allowed' : 'pointer',
+              opacity: noData && !active ? 0.55 : 1,
+              cursor: 'pointer',
               borderBottom: active ? '2px solid var(--fg)' : '2px solid transparent',
             }}
           >

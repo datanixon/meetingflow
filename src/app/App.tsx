@@ -10,6 +10,7 @@ import { TranscriptPicker } from '../components/shared/TranscriptPicker';
 import { InsightCallout } from '../components/shared/InsightCallout';
 import { ToastStack } from '../components/shared/Toast';
 import { EvidenceDrawer } from '../components/shared/EvidenceDrawer';
+import { ExtractionSourceBadge } from '../components/shared/ExtractionSourceBadge';
 import { OverviewView } from '../components/overview/OverviewView';
 import { SpeakerReview } from '../components/shared/SpeakerReview';
 import { AboutPage } from '../components/about/AboutPage';
@@ -78,7 +79,9 @@ export default function App() {
           style={{ background: 'var(--surface)' }}
         >
           <p className="text-sm max-w-md" style={{ color: 'var(--fg-muted)' }}>
-            This lens requires transcript annotation. Try it in Scenarios mode.
+            {mode === 'scenarios'
+              ? 'This scenario has no data for this lens. Pick a scenario for this lens, or a combined one.'
+              : 'This lens requires transcript annotation. Try it in Scenarios mode.'}
           </p>
         </div>
       );
@@ -169,12 +172,15 @@ export default function App() {
             className="rounded-lg px-4 py-3"
             style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
           >
-            <h3
-              className="text-base mb-1"
-              style={{ fontFamily: 'var(--font-display)', color: 'var(--accent)' }}
-            >
-              {scenarioTitle}
-            </h3>
+            <div className="flex items-center justify-between gap-3 mb-1">
+              <h3
+                className="text-base"
+                style={{ fontFamily: 'var(--font-display)', color: 'var(--accent)' }}
+              >
+                {scenarioTitle}
+              </h3>
+              <ExtractionSourceBadge />
+            </div>
             {scenarioDescription && (
               <p className="text-[13px] leading-relaxed" style={{ color: 'var(--fg-muted)' }}>
                 {scenarioDescription}

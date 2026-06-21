@@ -47,6 +47,7 @@ interface MeetingStore {
   scenarioTitle: string | null;
   scenarioDescription: string | null;
   scenarioInsight: string | null;
+  extractionKind: 'llm' | 'heuristic' | null;
   sessionDurationSec: number;
 
   // Playback
@@ -135,6 +136,7 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
   scenarioTitle: null,
   scenarioDescription: null,
   scenarioInsight: null,
+  extractionKind: null,
   sessionDurationSec: 0,
 
   playing: false,
@@ -188,6 +190,7 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
       scenarioTitle: null,
       scenarioDescription: null,
       scenarioInsight: null,
+      extractionKind: null,
       utterances: [],
       viewMode: 'replay',
       evidenceFor: null,
@@ -331,6 +334,7 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
         concepts: ctx.concepts,
         scenarioTitle: ctx.scenarioTitle ?? null,
         scenarioInsight: ctx.scenarioInsight ?? null,
+        extractionKind: ctx.extractionKind ?? null,
         sessionDurationSec: ctx.sessionDurationSec,
         riverTokens: [],
         pulseTokens: [],

@@ -44,10 +44,25 @@ describe('extractRemote', () => {
     expect(out.context.scenarioInsight).toMatch(/llm/i);
   });
 
-  it('labels the insight heuristic when any token is degraded', async () => {
+  it('labels the insight heuristic when a pulse/fracture token is degraded', async () => {
     mockFetch(() => ({ body: { ok: true, result: makeResult(true) } }));
     const out = await extractRemote('a.txt', 'x', '/api/extract');
     expect(out.context.scenarioInsight).toMatch(/heuristic/i);
+  });
+
+  it('labels LLM-grade when only River is degraded (River is always heuristic)', async () => {
+    const result: ExtractionResult = {
+      context: { participants: [], topics: [], concepts: [], sessionDurationSec: 10 },
+      tokens: [
+        { kind: 'river', speaker: 'Alice', type: 'new', startSec: 0, endSec: 8, isFinal: true, degraded: true },
+        { kind: 'pulse', topic: 'Roadmap', weight: 2, startSec: 1 },
+      ],
+      utterances: [],
+    };
+    mockFetch(() => ({ body: { ok: true, result } }));
+    const out = await extractRemote('a.txt', 'x', '/api/extract');
+    expect(out.context.scenarioInsight).toMatch(/llm-grade/i);
+    expect(out.context.scenarioInsight).not.toMatch(/heuristic/i);
   });
 
   it('throws the server error message when the envelope is not ok', async () => {

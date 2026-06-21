@@ -36,5 +36,6 @@ export async function buildFileResult(
   result.context.scenarioTitle = filename;
   result.context.scenarioInsight =
     'Offline heuristic extraction — Pulse and Fracture are approximate (no LLM).';
+  result.context.extractionKind = 'heuristic';
   return result;
 }

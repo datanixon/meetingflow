@@ -57,6 +57,10 @@ export interface SourceContext {
   scenarioTitle?: string;
   scenarioInsight?: string;
   scenarioMetaphor?: TabId | 'combined';
+  // How Pulse/Fracture were produced, decided once at extraction time (not from
+  // streamed tokens) so the UI can show a stable source badge before replay ends.
+  // Only set for File mode; undefined for scenarios / live audio.
+  extractionKind?: 'llm' | 'heuristic';
   sessionDurationSec: number;
 }
 
