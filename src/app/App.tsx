@@ -31,6 +31,8 @@ export default function App() {
   const scenarioDescription = useMeetingStore(s => s.scenarioDescription);
   const scenarioInsight = useMeetingStore(s => s.scenarioInsight);
   const completed = useMeetingStore(s => s.completed);
+  const playing = useMeetingStore(s => s.playing);
+  const elapsedSec = useMeetingStore(s => s.elapsedSec);
   const viewMode = useMeetingStore(s => s.viewMode);
   const setViewMode = useMeetingStore(s => s.setViewMode);
   const reviewing = useMeetingStore(s => s.reviewing);
@@ -43,6 +45,16 @@ export default function App() {
   }, [setScenarios]);
 
   const tabSupported = !source || source.supportedKinds().includes(activeTab);
+
+  const detailLabel =
+    activeTab === 'river' ? 'River detail'
+    : activeTab === 'pulse' ? 'Pulse detail'
+    : activeTab === 'fracture' ? 'Fracture detail'
+    : 'Lens detail';
+
+  // Lens-detail card only once replay has actually produced data — keeps it from
+  // floating at the bottom of the empty flex column before the user hits play.
+  const replayStarted = playing || completed || elapsedSec > 0;
 
   const renderViz = () => {
     if (reviewing) {
@@ -181,7 +193,7 @@ export default function App() {
               </h3>
               <ExtractionSourceBadge />
             </div>
-            {scenarioDescription && (
+            {scenarioDescription && !playing && !completed && (
               <p className="text-[13px] leading-relaxed" style={{ color: 'var(--fg-muted)' }}>
                 {scenarioDescription}
               </p>
@@ -192,10 +204,15 @@ export default function App() {
       )}
 
       <div className="mx-auto w-full max-w-[1200px] flex flex-1 px-8 py-3 gap-6 min-h-0">
-        <div className="flex-1 min-w-0 min-h-0 overflow-y-auto">
+        <div
+          className={`flex-1 min-w-0 min-h-0 ${
+            viewMode === 'replay' ? 'flex flex-col overflow-hidden' : 'overflow-y-auto'
+          }`}
+        >
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={activeTab}
+              className={viewMode === 'replay' ? 'flex-[3] min-h-0' : ''}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
@@ -204,24 +221,26 @@ export default function App() {
               {renderViz()}
             </motion.div>
           </AnimatePresence>
-        </div>
-        <aside className="w-[300px] flex-shrink-0 flex flex-col min-h-0 gap-4">
-          {viewMode === 'replay' && source && (
-            <div className="flex-[2] min-h-0">
-              <TranscriptPanel />
+          {viewMode === 'replay' && source && replayStarted && (
+            <div
+              className="rounded-xl mt-4 flex-[2] min-h-0 overflow-y-auto"
+              style={{ background: 'var(--surface)', border: '1px solid var(--border)', padding: '18px 22px' }}
+            >
+              <div
+                className="text-[11px] uppercase tracking-[0.06em] font-medium mb-3.5"
+                style={{ color: 'var(--fg-muted)' }}
+              >
+                {detailLabel}
+              </div>
+              {renderSidebar()}
             </div>
           )}
-          <div
-            className="flex-1 min-h-0 overflow-y-auto"
-            style={
-              viewMode === 'replay' && source
-                ? { borderTop: '1px solid var(--border)', paddingTop: '0.75rem' }
-                : undefined
-            }
-          >
-            {renderSidebar()}
-          </div>
-        </aside>
+        </div>
+        {viewMode === 'replay' && source && (
+          <aside className="w-[320px] flex-shrink-0 flex flex-col min-h-0">
+            <TranscriptPanel />
+          </aside>
+        )}
       </div>
 
       <EvidenceDrawer />

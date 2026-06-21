@@ -28,8 +28,8 @@ export function FractureMapViz() {
   }, [conceptsState, themeKey]);
 
   return (
-    <div className="w-full">
-      <svg ref={svgRef} className="w-full" style={{ minHeight: 200, maxHeight: '62vh', display: 'block' }} />
+    <div className="w-full h-full flex flex-col min-h-0">
+      <svg ref={svgRef} className="w-full flex-1 min-h-0" style={{ minHeight: 130, display: 'block' }} />
       <div
         ref={tooltipRef}
         className="h-[18px] text-[11px] font-medium px-1"

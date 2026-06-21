@@ -56,7 +56,7 @@ export function PulseLegend() {
         {flag.label}
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="grid grid-cols-2 gap-x-9 gap-y-2">
         {topics.map((t, i) => {
           const share = Math.round((topicState.shares[t.label] ?? 0) * 100);
           const color = palette.series[i % palette.series.length];

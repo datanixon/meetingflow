@@ -8,3 +8,6 @@ dist
 
 # Brainstorming visual companion mockups
 .superpowers/
+
+# Claude Design drops (zips, reference html, prompts — scratch, not built)
+.design/

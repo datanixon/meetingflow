@@ -30,6 +30,7 @@ export function RiverDeltaSidebar() {
         </div>
       </div>
 
+      <div className="grid grid-cols-2 gap-x-9">
       {participants.map((p, i) => {
         const total = participation.totalShare[p.id] || 0;
         const window = participation.windowShare[p.id] || 0;
@@ -70,6 +71,7 @@ export function RiverDeltaSidebar() {
           </div>
         );
       })}
+      </div>
       {(() => {
         const byFn = disciplineShares(participants, participation.totalShare);
         if (!byFn.some(d => d.discipline !== 'untagged')) return null;
