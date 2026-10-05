@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { buildFileResult } from './buildFileResult';
 
 afterEach(() => {
@@ -7,6 +7,10 @@ afterEach(() => {
 });
 
 describe('buildFileResult (offline heuristic — no VITE_EXTRACT_URL)', () => {
+  beforeEach(() => {
+    vi.stubEnv('VITE_EXTRACT_URL', '');
+  });
+
   it('parses + extracts a transcript into an ExtractionResult with the filename as title', async () => {
     const result = await buildFileResult(
       'standup.txt',
