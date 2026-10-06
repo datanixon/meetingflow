@@ -2,8 +2,8 @@
 
 > Deployment of this repo as a static, offline-only demo. Shipped on the date in
 > "What is live" below (empty until Justin's "ship it"). The portfolio at
-> justin.thetruthlayer.dev links here. Spec: justin-pm-toolkit
-> `docs/superpowers/specs/2026-10-05-portfolio-site-design.md`, section 6.
+> justin.thetruthlayer.dev links here. The spec is section 6 of justin-pm-toolkit's
+> `docs/superpowers/specs/2026-10-05-portfolio-site-design.md`.
 
 ## What is live
 
@@ -21,7 +21,8 @@
 
 Scenarios mode and File mode, fully offline. A visitor drops a `.vtt`, `.srt`, `.txt` or `.md`
 transcript and gets all three lenses with heuristic Pulse and Fracture, badged as such in the
-UI. The two sample transcripts in `public/` are the quickest path.
+UI. The two sample transcripts in `public/` are served at `/sample-meeting.txt` and
+`/sample-dupe-speakers.txt`; the UI has no sample button, so a visitor saves one and uploads it.
 
 Live Audio renders disabled with a note. It needs a Deepgram key, which is a `VITE_` variable
 and would ship in the client bundle. The deployed site sets no key. Locally, `.env.local`
@@ -30,9 +31,13 @@ turns it on. The LLM-grade extraction server under `server/` is not deployed eit
 ## The guard
 
 `npm run build:deploy` runs `scripts/check-deploy-env.mjs` first, which fails the build if
-`VITE_DEEPGRAM_API_KEY` or `VITE_EXTRACT_URL` is present in the build environment, even
-empty. Vite reads `.env.local` only on a developer machine, so on Vercel only dashboard
-variables reach the guard. Adding either variable to the project turns the next build red.
+`VITE_DEEPGRAM_API_KEY` or `VITE_EXTRACT_URL` is present anywhere `vite build` would read
+it, even empty. The guard merges the process environment with the four env files Vite reads
+for the production mode (`.env`, `.env.local`, `.env.production`, `.env.production.local`),
+so a dashboard variable, a committed `.env` or `.env.production`, and a developer's
+`.env.local` all trip it. On a machine with a `.env.local` that sets either
+variable, use `npm run build` for a local build; `build:deploy` is meant to fail there.
+Adding either variable to the Vercel project turns the next build red.
 
 ## Headers
 
@@ -48,10 +53,10 @@ referrer policy. `scripts/vercel-config.test.mjs` pins the shape.
 2. Framework preset Vite. Root Directory left at the repo root. Build Command
    `npm run build:deploy`. Output Directory `dist`. Install Command `npm ci`.
 3. Add no environment variables.
-4. Settings, Deployment Protection, turn Vercel Authentication off so the preview and the
-   site are public.
-5. After "ship it": Settings, Domains, add `meetingflow.thetruthlayer.dev`, then in Namecheap
-   add the CNAME record Vercel shows. Wait for the certificate.
+4. Settings, Deployment Protection, turn Vercel Authentication off so the preview URLs are
+   public. The production custom domain is public regardless of this toggle.
+5. After "ship it", open Settings, then Domains, add `meetingflow.thetruthlayer.dev`, then in
+   Namecheap add the CNAME record Vercel shows. Wait for the certificate.
 
 ## Live proof
 
@@ -62,8 +67,8 @@ curl -sI https://<deployment>/ | grep -i -E "content-security-policy|x-frame-opt
 curl -s -o /dev/null -w "%{http_code}\n" https://<deployment>/anything
 ```
 
-Expected: all four headers present with the values in `vercel.json`, and `200` for the deep
-link. In the Browser pane, open Scenarios and press play, then open File and load
+All four headers should be present with the values in `vercel.json`, and the deep link
+should return `200`. In the Browser pane, open Scenarios and press play, then open File and load
 `sample-meeting.txt`; read the console and expect no CSP violation.
 
 ## Operational notes
