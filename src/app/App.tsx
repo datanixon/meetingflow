@@ -6,6 +6,7 @@ import { TranscriptPanel } from '../components/shared/TranscriptPanel';
 import { PlaybackControls } from '../components/shared/PlaybackControls';
 import { ScenarioSelector } from '../components/shared/ScenarioSelector';
 import { FilePicker } from '../components/shared/FilePicker';
+import { liveAudioAvailability } from '../sources/liveAudioAvailability';
 import { TranscriptPicker } from '../components/shared/TranscriptPicker';
 import { InsightCallout } from '../components/shared/InsightCallout';
 import { ToastStack } from '../components/shared/Toast';
@@ -65,7 +66,7 @@ export default function App() {
       const placeholders: Record<string, string> = {
         scenarios: 'Select a scenario to start',
         file: 'Load a transcript (.vtt, .srt, .txt, .md) to start',
-        live: 'Load an audio file to start',
+        live: liveAudioAvailability({ VITE_DEEPGRAM_API_KEY: import.meta.env.VITE_DEEPGRAM_API_KEY }).placeholder,
       };
       return (
         <div

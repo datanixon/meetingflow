@@ -2,6 +2,11 @@
 
 A meeting-transcript analyzer: drop in a `.vtt/.srt/.txt/.md` transcript and it extracts who holds the floor, where attention goes, and when a team's language is drifting apart — rendered through three D3 lenses plus a post-run summary with click-to-evidence on every flag. Runs fully offline with zero config; an optional thin backend upgrades the analysis to LLM-grade. (Scripted scenarios and live audio are supporting modes behind the same pipeline.)
 
+## Deployed
+
+**meetingflow.thetruthlayer.dev** (from the date in `docs/DEPLOY.md`). Static, offline only.
+Scenarios and File work; Live Audio is local only. Deploy record: [`docs/DEPLOY.md`](docs/DEPLOY.md).
+
 <!-- TODO(justin): replace this block with a screenshot or short GIF of the
      Combined "Quarterly Review" scenario playing — all three lenses live. -->
 > *Screenshot coming soon.*
@@ -66,7 +71,7 @@ Open http://localhost:5173/. In **File** mode, load a transcript (try
 immediately, offline, no key. **Scenarios** mode runs scripted demos with zero
 input.
 
-For Live Audio mode (legacy, River Delta only), copy `.env.example` to `.env.local` and add a Deepgram API key as `VITE_DEEPGRAM_API_KEY`. Pulse and Fracture Map need topic and concept extraction that raw transcription can't produce, so use File or Scenarios mode for those.
+For Live Audio mode (legacy, River Delta only), copy `.env.example` to `.env.local` and add a Deepgram API key as `VITE_DEEPGRAM_API_KEY`. Pulse and Fracture Map need topic and concept extraction that raw transcription can't produce, so use File or Scenarios mode for those. On the deployed site this mode renders disabled with a note, because the key would ship in the client bundle.
 
 For **LLM-grade File mode** (optional), run the extraction server alongside the
 dev server and point the client at it:
