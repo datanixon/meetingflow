@@ -1,21 +1,27 @@
 # MeetingFlow Deploy Record
 
-> Deployment of this repo as a static, offline-only demo. Shipped on the date in
-> "What is live" below (empty until Justin's "ship it"). The portfolio at
-> justin.thetruthlayer.dev links here. The spec is section 6 of justin-pm-toolkit's
+> Deployment of this repo as a static, offline-only demo. Shipped 2026-10-06. The
+> portfolio at justin.thetruthlayer.dev links here. The spec is section 6 of justin-pm-toolkit's
 > `docs/superpowers/specs/2026-10-05-portfolio-site-design.md`.
 
 ## What is live
 
 | Thing | Value |
 | --- | --- |
-| Public URL | https://meetingflow.thetruthlayer.dev (fill at ship) |
-| Vercel URL | (fill at ship) |
-| Vercel project | `meetingflow`, repo `datanixon/meetingflow`, Root Directory at the repo root, Build Command `npm run build:deploy`, Output Directory `dist` |
+| Public URL | https://meetingflow.thetruthlayer.dev |
+| Vercel URL | https://meetingflow-iota.vercel.app (production alias); team hostname `meetingflow-datanixon-8145s-projects.vercel.app` |
+| Vercel project | `meetingflow`, team `datanixon-8145s-projects`, repo `datanixon/meetingflow`, Root Directory at the repo root, Build Command `npm run build:deploy`, Output Directory `dist`, Install Command default |
 | Env vars | none |
 | Functions, crons, database | none |
-| DNS | Namecheap CNAME `meetingflow` to the project target (fill at ship) |
-| Shipped | (date) |
+| DNS | Namecheap CNAME `meetingflow` to `da49a7c135ed6a28.vercel-dns-017.com` |
+| Shipped | 2026-10-06, from `main` at c89c076 (bundle `index-DBwUS5Ca.js`) |
+
+Live proof on 2026-10-06, on the real domain: all four headers present with the `vercel.json`
+values, `/anything` and `/sample-meeting.txt` return 200, Scenarios plays, Live Audio renders
+disabled with its note, File mode runs the sample through speaker review to the heuristic
+overview, console clean. The first build failed because the Build and Install commands were
+entered with literal single quotes; the fix was to re-enter them without quotes. The bare
+`meetingflow.vercel.app` is another project's deployment and is not ours.
 
 ## What works on the deployed site
 
