@@ -1,12 +1,14 @@
 import { useRef, useState } from 'react';
 import { useMeetingStore } from '../../store/meetingStore';
 import { LiveAudioSource } from '../../sources/LiveAudioSource';
+import { liveAudioAvailability } from '../../sources/liveAudioAvailability';
 
 export function FilePicker() {
   const inputRef = useRef<HTMLInputElement>(null);
   const attachSource = useMeetingStore(s => s.attachSource);
   const [filename, setFilename] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const availability = liveAudioAvailability({ VITE_DEEPGRAM_API_KEY: import.meta.env.VITE_DEEPGRAM_API_KEY });
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setError(null);
@@ -26,7 +28,9 @@ export function FilePicker() {
     <div className="flex items-center gap-3">
       <button
         onClick={() => inputRef.current?.click()}
-        className="px-3 py-1.5 rounded-md text-[13px] font-medium border transition-all"
+        disabled={!availability.enabled}
+        aria-disabled={!availability.enabled}
+        className="px-3 py-1.5 rounded-md text-[13px] font-medium border transition-all disabled:opacity-50 disabled:cursor-not-allowed"
         style={{
           background: 'var(--surface)',
           borderColor: 'var(--border)',
@@ -35,6 +39,11 @@ export function FilePicker() {
       >
         {filename ? 'Change audio' : 'Load audio file'}
       </button>
+      {availability.note && (
+        <span className="text-xs" style={{ color: 'var(--fg-muted)' }}>
+          {availability.note}
+        </span>
+      )}
       {filename && (
         <span className="text-xs" style={{ color: 'var(--fg-muted)' }}>
           {filename}
