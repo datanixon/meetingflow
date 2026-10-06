@@ -4,7 +4,7 @@ A meeting-transcript analyzer: drop in a `.vtt/.srt/.txt/.md` transcript and it 
 
 ## Deployed
 
-**meetingflow.thetruthlayer.dev** (from the date in `docs/DEPLOY.md`). Static, offline only.
+**meetingflow.thetruthlayer.dev**, live since 2026-10-06. Static, offline only.
 Scenarios and File work; Live Audio is local only. Deploy record: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 <!-- TODO(justin): replace this block with a screenshot or short GIF of the
