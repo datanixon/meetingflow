@@ -7,9 +7,9 @@ A meeting-transcript analyzer: drop in a `.vtt/.srt/.txt/.md` transcript and it 
 **meetingflow.thetruthlayer.dev**, live since 2026-10-06. Static, offline only.
 Scenarios and File work; Live Audio is local only. Deploy record: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
-<!-- TODO(justin): replace this block with a screenshot or short GIF of the
-     Combined "Quarterly Review" scenario playing — all three lenses live. -->
-> *Screenshot coming soon.*
+![The River Delta lens on the Quarterly Review demo scenario, with the transcript beside it](feature-log/assets/01-river-delta.png)
+
+![The evidence drawer open on a flag, showing the transcript lines it cites](feature-log/assets/05-evidence-drawer.png)
 
 ## What it demonstrates
 

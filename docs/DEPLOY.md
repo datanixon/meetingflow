@@ -14,7 +14,7 @@
 | Env vars | none |
 | Functions, crons, database | none |
 | DNS | Namecheap CNAME `meetingflow` to `da49a7c135ed6a28.vercel-dns-017.com` |
-| Shipped | 2026-10-06, from `main` at c89c076 (bundle `index-DBwUS5Ca.js`) |
+| Shipped | 2026-10-06, from `main` at e09fa0c (bundle `index-DBwUS5Ca.js`) |
 
 Live proof on 2026-10-06, on the real domain: all four headers present with the `vercel.json`
 values, `/anything` and `/sample-meeting.txt` return 200, Scenarios plays, Live Audio renders

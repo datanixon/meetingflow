@@ -1,7 +1,7 @@
 # Session Handoff — MeetingFlow LLM pivot
 
 **Date:** 2026-06-14
-**Repo:** `C:\Users\jnixo\meetingflow` (origin `github.com/datanixon/meetingflow`, private)
+**Repo:** `datanixon/meetingflow`
 **Branch:** `main`, clean, synced with origin at `1fedc71` (Plan 8 merge).
 
 ## What this project became
