@@ -4,7 +4,7 @@ A meeting-transcript analyzer: drop in a `.vtt/.srt/.txt/.md` transcript and it 
 
 ## Deployed
 
-**meetingflow.thetruthlayer.dev**, live since 2026-10-06. Static, offline only.
+**[meetingflow.thetruthlayer.dev](https://meetingflow.thetruthlayer.dev)**, live since 2026-10-06. Static, offline only.
 Scenarios and File work; Live Audio is local only. Deploy record: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ![The River Delta lens on the Quarterly Review demo scenario, with the transcript beside it](feature-log/assets/01-river-delta.png)
@@ -70,6 +70,8 @@ Open http://localhost:5173/. In **File** mode, load a transcript (try
 `public/sample-meeting.txt` or `public/sample-dupe-speakers.txt`) — it works
 immediately, offline, no key. **Scenarios** mode runs scripted demos with zero
 input.
+
+Run the tests with `npm test`.
 
 For Live Audio mode (legacy, River Delta only), copy `.env.example` to `.env.local` and add a Deepgram API key as `VITE_DEEPGRAM_API_KEY`. Pulse and Fracture Map need topic and concept extraction that raw transcription can't produce, so use File or Scenarios mode for those. On the deployed site this mode renders disabled with a note, because the key would ship in the client bundle.
 

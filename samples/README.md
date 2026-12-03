@@ -10,7 +10,7 @@ Pulse (topic shift), and Fracture (concept divergence→merge) all have signal.
 | File | Format | Speaker syntax exercised |
 |------|--------|--------------------------|
 | `q3-roadmap-sync.vtt` | WebVTT | `<v Name>` voice tags |
-| `q3-roadmap-sync.srt` | SubRip | `Name:` colon prefix |
+| `q3-roadmap-sync.srt` | SubRip | `[SPEAKER_00]:` labels, as transcribed from the audio file |
 | `q3-roadmap-sync.txt` | Plain text | `Name:` lines, timing synthesized |
 | `q3-roadmap-sync.md` | Markdown | `Name:` lines; `#` headers + `>` quotes ignored |
 
@@ -30,9 +30,3 @@ Requirements / caveats:
   smoke-test the audio path, not a clean 3-speaker test.
 - Any browser-playable audio works (`mp3`/`wav`/`m4a`/`ogg`/`webm`); this one is WAV.
 
-## Regenerating the audio
-
-```powershell
-# from repo root — rebuilds q3-roadmap-sync.wav from the dialogue
-# (script lives in the chat history; voices: Microsoft Zira/David Desktop)
-```

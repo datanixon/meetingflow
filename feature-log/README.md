@@ -85,6 +85,10 @@ is assigned to exactly one milestone).
   config, no analytics. The verification claims (210 tests, clean `tsc`/`build`) are real and
   local; "deployed / in use" is **not** claimed. Analytics appear as visible `[add]` slots,
   never fabricated.
+- **Since this snapshot** the app was deployed on 2026-10-06 at meetingflow.thetruthlayer.dev,
+  and the repo is now public. The Outcomes paragraph above describes the repo as it stood on
+  2026-06-21. Every commit this log cites keeps its hash in this repository, so this log's
+  counts can still be checked.
 
 ## Consume
 
@@ -96,19 +100,19 @@ is assigned to exactly one milestone).
 
 ## Validate
 
-Reproduce the headline totals from a full clone:
+Reproduce the headline totals from a full clone, at the snapshot commit `6891217`:
 
 ```sh
 # non-merge commit count
-git log --no-merges --oneline | wc -l                       # → 153
+git log --no-merges --oneline 6891217 | wc -l               # → 153
 
 # total insertions / deletions (sum the numstat columns)
-git log --no-merges --numstat --pretty=tformat: \
+git log --no-merges --numstat --pretty=tformat: 6891217 \
   | awk 'NF==3 && $1!="-" {i+=$1} NF==3 && $2!="-" {d+=$2} END{print i" insertions, "d" deletions"}'
 #   → 30505 insertions, 1155 deletions
 
 # a single milestone, e.g. the headliner pipeline
-git log --no-merges --numstat --since=2026-06-13 --until=2026-06-14 \
+git log --no-merges --numstat --since=2026-06-13 --until=2026-06-14 6891217 \
   -- src/intake src/extraction src/sources
 
 # verification gates (run at the captured commit)

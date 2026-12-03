@@ -3,6 +3,11 @@
 > Deployment of this repo as a static, offline-only demo. Shipped 2026-10-06. The
 > portfolio at justin.thetruthlayer.dev links here. The spec is section 6 of justin-pm-toolkit's
 > `docs/superpowers/specs/2026-10-05-portfolio-site-design.md`.
+>
+> On 2026-12-03 this repository replaced the project's original private repository as the
+> source the hosted project builds from. The production build from this repository at commit
+> `8b4f71f` produced the same bundle as before, `index-DBwUS5Ca.js`. The human steps below
+> record the deployment of October 2026 and are kept as written.
 
 ## What is live
 
