@@ -1,3 +1,0 @@
-# This script opens with a shebang line. A carriage return after it stops the test
-# runner from loading the file, so it is checked out with unix line endings everywhere.
-scripts/check-deploy-env.mjs text eol=lf
