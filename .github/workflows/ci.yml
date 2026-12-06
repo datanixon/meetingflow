@@ -1,0 +1,53 @@
+name: CI
+
+# Runs on every pull request and on every push to main. A push to main also
+# deploys to production, so a green run here is the record that the deployed
+# commit passed its checks.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# The job reads the repo and nothing else. It gets no write access.
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+
+    # Every step runs on both systems. Windows checks files out with different
+    # line endings, and one script in this repo fails to load when that goes wrong.
+    # With fail-fast off, a failure on one system does not cancel the other.
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # npm ci installs exactly what the lockfile names, and it fails if the
+      # lockfile and package.json disagree.
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      - run: npm run typecheck:server
+
+      - run: npm test
+
+      # The command the hosting build runs. It refuses to build when a client
+      # secret is in the environment, then type checks and bundles the app.
+
+      - run: npm run build:deploy
